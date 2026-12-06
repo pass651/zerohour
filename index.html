@@ -204,7 +204,7 @@ table.rec tr.hl td{color:#d98279;background:rgba(120,40,40,.14)}
 .fl-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .fl-u{font-size:12.5px;color:#a9c8e6}
 .fl-lv{font-size:9px;color:#6b7482;border:1px solid var(--line);padding:1px 6px;border-radius:4px}
-.fl-t{font-size:10px;color:#4d545f;margin-left:auto}
+.fl-t{font-size:10px;color:#4d545f;margin-left:auto}.fl-jump,.fl-reply{border:1px solid var(--line);background:rgba(255,255,255,.025);color:#7f9db8;border-radius:5px;padding:2px 6px;font-size:9px;cursor:pointer}.fl-reply{margin:8px 0 0 2px}.fl{scroll-margin:30px}
 .fl-c{font-size:13.5px;line-height:1.85;color:#c2c8d2}
 .fl-user{border:0;background:none;padding:0;color:#a9c8e6;font:inherit;text-decoration:underline;text-decoration-color:rgba(169,200,230,.25);text-underline-offset:3px;cursor:pointer}.fl-user:active{color:var(--amber)}
 .forum-topic{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.055);cursor:pointer}.forum-topic:active{opacity:.72}.forum-topic .ft-title{font-size:13.5px;line-height:1.55;color:#cbd4df}.forum-topic .ft-meta{font-size:10px;color:#626c7a;margin-top:5px}.forum-topic .ft-tag{display:inline-block;font-size:9px;color:#8ca9bf;border:1px solid rgba(140,169,191,.18);border-radius:4px;padding:1px 5px;margin-right:6px}.forum-filter{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.forum-filter span{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:#8b93a1;font-size:10px}.forum-filter span.on{color:var(--amber);border-color:rgba(224,164,88,.28)}
@@ -2849,6 +2849,15 @@ else if(page === "forumhome"){
     b.appendChild(E("div","foot","贴吧内容按发布时间排列。部分旧帖可能已被删除，部分用户主页不可见。"));
   }
 
+  else if(page === "removed"){
+    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo",r.forum || "临川大学吧"));
+    b.appendChild(E("h2","",r.t || "该主题暂不可见"));
+    b.appendChild(E("div","empty","抱歉，该主题内容因作者设置或管理操作，暂时无法查看。"));
+    b.appendChild(E("div","foot","错误提示：THREAD_NOT_AVAILABLE · 你仍可返回论坛浏览其他公开主题"));
+    const back=E("button","fl-reply","返回论坛首页");
+    back.type="button";back.onclick=openForumHome;b.appendChild(back);
+  }
+
   else if(page === "forum"){
     const forumHead=b.appendChild(E("div","pg-head"));
     const forumLogo=E("button","pg-logo",r.forum || "论坛");
@@ -2860,6 +2869,7 @@ else if(page === "forumhome"){
     b.appendChild(E("div","note","点击楼层用户名，可以查看用户资料与发帖记录。论坛部分用户已注销或隐藏了主页。"));
     (r.floors || []).forEach((f, i) => {
       const d = E("div","fl");
+      d.id = "forum-floor-" + (i + 1);
       const hd = E("div","fl-h");
       hd.appendChild(E("div","rv-av", (f.u || "匿").charAt(0)));
       const user = E("button","fl-user",f.u || "匿名用户");
@@ -2867,9 +2877,18 @@ else if(page === "forumhome"){
       user.onclick = () => openForumUser(f.u || "匿名用户", id);
       hd.appendChild(user);
       if(f.lv) hd.appendChild(E("div","fl-lv", f.lv));
-      hd.appendChild(E("div","fl-t", f.t));
+      const jump = E("button","fl-jump","#" + (i + 1));
+      jump.type="button"; jump.title="定位到本楼";
+      jump.onclick=()=>d.scrollIntoView({behavior:"smooth",block:"center"});
+      hd.appendChild(jump);
+      hd.appendChild(E("div","fl-t", f.t || "时间未知"));
       d.appendChild(hd);
       d.appendChild(E("div","fl-c", f.c));
+      if(f.replyTo){
+        const reply=E("button","fl-reply","回复 #" + f.replyTo);
+        reply.type="button"; reply.onclick=()=>{const target=$("#forum-floor-"+f.replyTo);if(target)target.scrollIntoView({behavior:"smooth",block:"center"});};
+        d.appendChild(reply);
+      }
       if(f.img && IMAGES[f.img]) d.appendChild(imgNode(f.img));
       b.appendChild(d);
     });
@@ -3103,7 +3122,11 @@ function openForumHome(){
       {t:"出一张图书馆靠窗区的占座券（不是）",tag:"闲聊",author:"今天也不想早起",time:"5 月 25 日 23:18",replies:41,views:"2,106",ref:"forum_topic_library"},
       {t:"求问：学校附近哪里能修老式数码相机",tag:"求助",author:"胶片没钱",time:"5 月 25 日 21:06",replies:12,views:"504",ref:"forum_topic_camera"},
       {t:"失物招领：南门捡到一串钥匙",tag:"失物招领",author:"橘子汽水",time:"5 月 25 日 18:42",replies:3,views:"188",ref:"forum_topic_keys"},
-      {t:"晚上十一点以后还有打印店开门吗",tag:"校园生活",author:"ddl战士",time:"5 月 24 日 22:11",replies:16,views:"693",ref:"forum_topic_print"}
+      {t:"晚上十一点以后还有打印店开门吗",tag:"校园生活",author:"ddl战士",time:"5 月 24 日 22:11",replies:16,views:"693",ref:"forum_topic_print"},
+      {t:"宿舍楼下的快递柜又坏了",tag:"校园生活",author:"小满不是满",time:"5 月 24 日 19:36",replies:6,views:"214",ref:"forum_topic_dorm"},
+      {t:"南门便利店最近是不是换夜班了",tag:"闲聊",author:"路过的猫",time:"5 月 23 日 22:08",replies:4,views:"179",ref:"forum_topic_shop"},
+      {t:"转租：西区两室一厅次卧，六月起",tag:"闲聊",author:"阿吉",time:"5 月 23 日 16:42",replies:2,views:"98",ref:"forum_topic_rent"},
+      {t:"原帖因用户设置不可见",tag:"已删除",author:"匿名用户",time:"5 月 22 日 09:17",replies:0,views:"—",ref:"forum_topic_removed"}
     ]
   };
   const filler=[
@@ -3111,23 +3134,27 @@ function openForumHome(){
     ["forum_topic_library","出一张图书馆靠窗区的占座券（不是）","今天也不想早起","5 月 25 日 23:18","41",["每天早上七点半就有人排队，真的服了。","占座券没有，咖啡券倒是有。"]],
     ["forum_topic_camera","求问：学校附近哪里能修老式数码相机","胶片没钱","5 月 25 日 21:06","12",["老街电子市场二楼有一家。"]],
     ["forum_topic_keys","失物招领：南门捡到一串钥匙","橘子汽水","5 月 25 日 18:42","3",["钥匙扣是蓝色小鱼吗？"]],
-    ["forum_topic_print","晚上十一点以后还有打印店开门吗","ddl战士","5 月 24 日 22:11","16",["西门外那家通宵。"]]
+    ["forum_topic_print","晚上十一点以后还有打印店开门吗","ddl战士","5 月 24 日 22:11","16",["西门外那家通宵。"]],
+    ["forum_topic_dorm","宿舍楼下的快递柜又坏了","小满不是满","5 月 24 日 19:36","6",["取件码输进去一直提示超时。","物业说周一才有人来修。"]],
+    ["forum_topic_shop","南门便利店最近是不是换夜班了","路过的猫","5 月 23 日 22:08","4",["这两天都是个没见过的男生。","老板娘好像回老家了。"]],
+    ["forum_topic_rent","转租：西区两室一厅次卧，六月起","阿吉","5 月 23 日 16:42","2",["押一付一吗？"]],
+    ["forum_topic_removed","原帖因用户设置不可见","匿名用户","5 月 22 日 09:17","0",[]]
   ];
   filler.forEach(([id,t,author,time,count,comments],i)=>{
     if(!STORY.results[id]) STORY.results[id]={
       d:"tieba.baidu.com",url:"https://tieba.baidu.com/p/"+(7812000+i),
-      t,page:"forum",forum:"临川大学吧",author,time,count,
+      t,page:id==="forum_topic_removed"?"removed":"forum",forum:"临川大学吧",author,time,count,
       floors:[{u:author,lv:"楼主",t:time.slice(-5),c:"想问一下，有没有同学知道相关情况？最近在学校附近遇到一点小问题。"},
-        ...comments.map((x,j)=>({u:["南门路人","匿名用户","晚风吹过"][j%3],lv:"",t:"稍后",c:x}))]
+        ...comments.map((x,j)=>({u:["南门路人","匿名用户","晚风吹过"][j%3],lv:"",t:["20:03","20:18","21:06"][j%3],c:x,replyTo:j===1?1:undefined}))]
     };
   });
   openResult("forum_home");
 }
 function openForumUser(name, backId){
   const known = {
-    "小满不是满": {role:"临川大学学生 · 贴吧用户",joined:"2022-09",posts:"38",last:"5 月 26 日",bio:"偶尔发校园生活，最近几天一直在找室友。",threads:["r4b"]},
-    "路过的猫": {role:"临川大学吧 · 3 级用户",joined:"2021-11",posts:"126",last:"5 月 26 日",bio:"常浏览校园周边与失物招领。",threads:["r4b"]},
-    "阿吉": {role:"临川本地用户",joined:"2020-06",posts:"74",last:"5 月 26 日",bio:"发过自习室、租房和二手交易相关内容。",threads:["r4b"]},
+    "小满不是满": {role:"临川大学学生 · 贴吧用户",joined:"2022-09",posts:"38",last:"5 月 26 日",bio:"偶尔发校园生活，最近几天一直在找室友。",threads:["r4b","forum_topic_dorm"]},
+    "路过的猫": {role:"临川大学吧 · 3 级用户",joined:"2021-11",posts:"126",last:"5 月 26 日",bio:"常浏览校园周边与失物招领。",threads:["r4b","forum_topic_shop"]},
+    "阿吉": {role:"临川本地用户",joined:"2020-06",posts:"74",last:"5 月 26 日",bio:"发过自习室、租房和二手交易相关内容。",threads:["r4b","forum_topic_rent"]},
     "匿名用户": {role:"该账号资料不可公开",joined:"—",posts:"—",last:"—",bio:"该用户已注销或隐藏了个人资料。",threads:[]}
   };
   const p = known[name];
@@ -3156,6 +3183,10 @@ function navigateAddress(raw){
   let parsed;
   try{ parsed = new URL(value); }catch(e){ toast("网址格式不正确"); return; }
   const target = (parsed.host + parsed.pathname).replace(/\/$/,"").toLowerCase();
+  if(target === "tieba.baidu.com/f/linchuan-university"){
+    openForumHome();
+    return;
+  }
   const entries = Object.entries(STORY.results);
   let match = entries.find(([id,r]) => {
     const u = pageUrl(id,r).replace(/^https?:\/\//,"").replace(/\/$/,"").toLowerCase();
