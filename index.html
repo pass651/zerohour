@@ -2955,7 +2955,7 @@ else if(page === "profile"){
       b.appendChild(meta);
     }
     if(r.related){
-      b.appendChild(E("div","sec","关联企业"));
+      b.appendChild(E("div","sec",r.relatedTitle || "关联企业"));
       r.related.forEach(x => {
         const d = E("div","rel");
         const l = E("div");
@@ -3079,11 +3079,12 @@ function openForumUser(name, backId){
   if(!p){ toast("该用户的主页暂时无法访问"); return; }
   const uid = "forum_user_" + Object.keys(known).indexOf(name);
   STORY.results[uid] = {
-    d:"tieba.baidu.com", url:"https://tieba.baidu.com/home/main?un="+encodeURIComponent(name),
+    d:"tieba.baidu.com", url:"https://tieba.baidu.com/home/main/"+encodeURIComponent(name),
     t:name+"的个人主页", page:"profile", name, role:p.role,
     rows:[["注册时间",p.joined],["发帖数量",p.posts],["最近活动",p.last],["所在社区","临川大学吧"]],
     tags:["贴吧用户", "个人资料"],
-    body:[p.bio],
+    rows:[["注册时间",p.joined],["发帖数量",p.posts],["最近活动",p.last],["个人简介",p.bio]],
+    relatedTitle:"近期参与的帖子",
     related:p.threads.map(x=>({n:STORY.results[x].t,r:"参与回复 · 点击浏览"})),
     note:"个人主页信息来自公开资料缓存。部分内容可能因用户隐私设置而不可见。"
   };
