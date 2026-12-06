@@ -112,6 +112,9 @@ main{flex:1;position:relative;overflow:hidden}
 .sbox{margin:0 18px;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 16px;
   background:linear-gradient(180deg,#12161c,#0d1015);border:1px solid var(--line2);
   border-radius:16px;transition:.2s}
+.sbox.mini{margin:0 0 16px;background:#0f1216}
+.sbox.mini input{font-size:13.5px;padding:9px 0}
+.sbox.mini button{width:40px;height:36px;font-size:14px}
 .sbox:focus-within{border-color:rgba(224,164,88,.36);box-shadow:0 0 0 3px rgba(224,164,88,.06)}
 .sbox input{flex:1;background:none;border:0;outline:none;color:var(--txt);font-size:15px;
   padding:11px 0;letter-spacing:.3px;min-width:0}
@@ -1125,6 +1128,20 @@ STORY.keywords.push(
   {w:"0447", syn:["S-0447","样本编号"], ch:8, res:["rp7"]}
 );
 
+/* ===== 站内搜索 ===== */
+STORY.results.r1_1.site = "zerohour";
+STORY.results.r1_4.site = "zerohour";
+STORY.siteKeys = {
+  zerohour: [
+    {w:"招聘", syn:["岗位","夜班","兼职"], res:["r3_1"]},
+    {w:"公告", syn:["通知","停电","维护"], res:["r2_4"]},
+    {w:"门店", syn:["地址","栖霞路","三号店","门店列表"], res:["r1_4"]},
+    {w:"关于", syn:["创始人","访谈","周慕之","品牌"], res:["r1_7"]},
+    {w:"协议", syn:["隐私","授权","条款"], res:["rp5"]},
+    {w:"价格", syn:["收费","月卡","套餐"], res:["r1_3"]}
+  ]
+};
+
 
 const SAVE_KEY = "zerohour_v4";
 let S = null;
@@ -1451,6 +1468,17 @@ function openResult(id){
       r.stats.forEach(x => { const i = E("div","stat-i"); i.appendChild(E("b","",x[1])); i.appendChild(E("span","",x[0])); s.appendChild(i); });
       b.appendChild(s);
     }
+    if(r.site){
+      const box = E("div","sbox mini");
+      const inp = document.createElement("input");
+      inp.placeholder = "站内搜索";
+      const btn = E("button","","→");
+      box.appendChild(inp); box.appendChild(btn);
+      const go = () => siteSearch(r.site, inp.value, id);
+      btn.onclick = go;
+      if(inp.addEventListener) inp.addEventListener("keydown", e => { if(e.key === "Enter") go(); });
+      b.appendChild(box);
+    }
     (r.stores || []).forEach(st => {
       const d = E("div","store");
       const l = E("div");
@@ -1728,6 +1756,49 @@ else if(page === "profile"){
 
   $("#sheet").classList.add("on");
   if(r.ev) addEv(r.ev);
+}
+
+function siteSearch(site, raw, backId){
+  const q = String(raw || "").trim();
+  const nq = norm(q);
+  if(!nq) return;
+  const keys = (STORY.siteKeys && STORY.siteKeys[site]) || [];
+  const hits = [];
+  keys.forEach(k => {
+    const pool = [k.w, ...(k.syn || [])].map(norm);
+    if(pool.some(p => p && (nq.includes(p) || (p.length >= 2 && p.includes(nq))))) hits.push(k);
+  });
+
+  const b = $("#sb"); b.innerHTML = "";
+  const head = E("div","pg-head");
+  head.appendChild(E("div","pg-logo", "站内搜索"));
+  const nav = E("div","pg-nav");
+  const back = E("span","on","‹ 首页");
+  back.onclick = () => openResult(backId);
+  nav.appendChild(back);
+  head.appendChild(nav);
+  b.appendChild(head);
+  b.appendChild(E("div","slogan", "「" + q + "」"));
+
+  if(!hits.length){
+    b.appendChild(E("div","empty", "站内没有找到相关内容。"));
+    b.appendChild(E("div","foot", "搜索结果仅覆盖本站公开内容。"));
+    return;
+  }
+  const seen = {};
+  hits.forEach(k => (k.res || []).forEach(rid => {
+    if(seen[rid]) return;
+    seen[rid] = 1;
+    const r = STORY.results[rid];
+    if(!r) return;
+    const d = E("div","res");
+    d.appendChild(E("div","d", r.d));
+    d.appendChild(E("div","t", r.t));
+    d.appendChild(E("div","s", r.s || ""));
+    d.onclick = () => openResult(rid);
+    b.appendChild(d);
+  }));
+  b.appendChild(E("div","foot", "共 " + Object.keys(seen).length + " 条 · 仅覆盖本站公开内容"));
 }
 
 function tableRec(){
