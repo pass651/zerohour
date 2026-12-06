@@ -2833,10 +2833,11 @@ else if(page === "forumhome"){
     b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo",r.forum || "临川大学吧"));
     b.appendChild(E("div","slogan",r.subtitle || "校园生活 · 互助交流 · 闲聊灌水"));
     const filters=E("div","forum-filter");
-    ["全部","校园生活","失物招领","求助","闲聊"].forEach((x,i)=>filters.appendChild(E("span",i===0?"on":"",x)));
+    ["全部","校园生活","失物招领","求助","闲聊"].forEach((x,i)=>{const tab=E("span",i===0?"on":"",x);tab.onclick=()=>{filters.querySelectorAll("span").forEach(y=>y.classList.toggle("on",y===tab));b.querySelectorAll(".forum-topic").forEach(node=>node.style.display=(x==="全部"||node.dataset.category===x)?"":"none");};filters.appendChild(tab);});
     b.appendChild(filters);
     (r.topics||[]).forEach(item=>{
       const d=E("div","forum-topic");
+      d.dataset.category=item.tag||"闲聊";
       const title=E("div","ft-title");
       if(item.tag) title.appendChild(E("span","ft-tag",item.tag));
       title.appendChild(document.createTextNode(item.t));
@@ -2977,7 +2978,7 @@ else if(page === "profile"){
       b.appendChild(meta);
     }
     if(r.related){
-      b.appendChild(E("div","sec","关联企业"));
+      b.appendChild(E("div","sec",r.relatedTitle || "关联企业"));
       r.related.forEach(x => {
         const d = E("div","rel");
         const l = E("div");
