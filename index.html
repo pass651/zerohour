@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#08090b">
+<title>零点自习室</title>
+<meta name="description" content="零点自习室：一个搜索框，一个陌生人的私信，九十天打卡记录。文字解谜，约 30 分钟。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="零点自习室">
+<meta property="og:description" content="24 小时无人值守。一个搜索框，一个陌生人的私信，九十天打卡记录。">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="og.jpg">
+<style>
+:root{
+  --bg:#08090b; --bg2:#0e1116; --card:#14181f; --card2:#101419;
+  --line:rgba(255,255,255,.06); --line2:rgba(255,255,255,.1);
+  --txt:#e9ebef; --dim:#8b93a1; --dim2:#5a616e;
+  --amber:#e0a458; --amber-soft:rgba(224,164,88,.12);
+  --cy:#7fa8c8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  color:var(--txt);overflow:hidden;
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(90% 55% at 50% -12%,rgba(56,66,86,.28),transparent 70%),
+    radial-gradient(70% 40% at 80% 110%,rgba(90,64,30,.14),transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top);position:relative}
+
+/* ── 顶栏 ── */
+header{display:flex;align-items:center;gap:12px;padding:13px 16px 12px;z-index:6;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(16,19,25,.94),rgba(9,10,13,.72));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ava{width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2b3444,#151a23);border:1px solid rgba(255,255,255,.07);
+  font-size:15px;color:#b6c4d6;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.who{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.who b{font-size:15px;font-weight:600;letter-spacing:.2px}
+.who span{font-size:11px;color:var(--dim2);display:flex;align-items:center;gap:5px;letter-spacing:.3px}
+.pulse{width:5px;height:5px;border-radius:50%;background:#4ea86b;box-shadow:0 0 6px rgba(78,168,107,.8)}
+.pulse.typing{background:var(--amber);box-shadow:0 0 6px rgba(224,164,88,.9)}
+.right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.prog{display:flex;gap:3px}
+.prog i{width:11px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);transition:.4s}
+.prog i.on{background:var(--amber);box-shadow:0 0 6px rgba(224,164,88,.5)}
+#chapno{font-size:10px;color:var(--dim2);letter-spacing:1.6px;font-variant-numeric:tabular-nums}
+
+/* ── 视图 ── */
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+
+/* ── 聊天 ── */
+#log{flex:1;overflow-y:auto;padding:20px 16px 8px;display:flex;flex-direction:column;gap:9px;
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
+  mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 6px),transparent 100%)}
+.b{max-width:78%;padding:10px 14px;border-radius:17px;font-size:14.5px;line-height:1.62;
+  word-break:break-word;animation:in .3s cubic-bezier(.22,.9,.3,1) both}
+.b.cy{background:linear-gradient(180deg,#171b22,#13171d);border:1px solid var(--line2);
+  align-self:flex-start;border-bottom-left-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.b.me{background:linear-gradient(180deg,#3a2d1a,#2b2213);border:1px solid rgba(224,164,88,.26);
+  color:#f2cf9f;align-self:flex-end;border-bottom-right-radius:6px;
+  box-shadow:0 2px 10px rgba(0,0,0,.3)}
+@keyframes in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.typing{display:flex;gap:5px;align-items:center;padding:15px 16px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#59626f;animation:bl 1.15s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,65%,100%{opacity:.25;transform:translateY(0)}32%{opacity:1;transform:translateY(-2.5px)}}
+.sys{align-self:center;font-size:11.5px;color:var(--dim2);text-align:center;letter-spacing:.5px;
+  margin:9px 0;padding:4px 14px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.015);animation:in .35s both}
+.b.img{padding:4px;background:var(--card);border:1px solid var(--line2);overflow:hidden}
+.shot{width:100%;display:block;border-radius:13px}
+
+/* ── 输入引导 ── */
+/* ── 选项 ── */
+#choices{padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+#choices:empty{display:none}
+#choices button{background:linear-gradient(180deg,#161a21,#111419);border:1px solid var(--line2);
+  color:var(--txt);text-align:left;padding:13px 15px;border-radius:15px;font-size:14px;
+  line-height:1.45;transition:.16s;animation:in .28s both}
+#choices button:active{background:#1d232d;border-color:rgba(224,164,88,.3);transform:scale(.992)}
+
+/* ── 聊天输入 ── */
+#chatbar{display:flex;gap:8px;padding:10px 16px calc(11px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:rgba(9,10,13,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#cin{flex:1;background:var(--card2);border:1px solid var(--line2);border-radius:15px;
+  padding:12px 15px;color:var(--txt);font-size:14.5px;outline:none;transition:.18s;min-width:0}
+#cin::placeholder{color:#4e5561}
+#cin:focus{border-color:rgba(224,164,88,.34);box-shadow:0 0 0 3px rgba(224,164,88,.06)}
+#csend{width:48px;flex:none;border-radius:15px;border:0;font-size:17px;
+  background:linear-gradient(180deg,#e7b270,#cc8f48);color:#1d1509;
+  box-shadow:0 3px 12px rgba(204,143,72,.22)}
+#csend:active{transform:scale(.96)}
+
+/* ── 搜索页 ── */
+#v-search{overflow:hidden}
+.hero{padding:38px 22px 20px;text-align:center}
+.logo{font-size:29px;letter-spacing:13px;color:#dde4ee;font-weight:200;padding-left:13px}
+.sub{font-size:11px;color:var(--dim2);letter-spacing:2.4px;margin-top:10px}
+.sbox{margin:0 18px;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 16px;
+  background:linear-gradient(180deg,#12161c,#0d1015);border:1px solid var(--line2);
+  border-radius:16px;transition:.2s}
+.sbox:focus-within{border-color:rgba(224,164,88,.36);box-shadow:0 0 0 3px rgba(224,164,88,.06)}
+.sbox input{flex:1;background:none;border:0;outline:none;color:var(--txt);font-size:15px;
+  padding:11px 0;letter-spacing:.3px;min-width:0}
+.sbox input::placeholder{color:#4b525e}
+.sbox button{width:46px;height:42px;border:0;border-radius:13px;background:#1a2029;
+  color:#7d8797;font-size:16px;transition:.18s}
+.sbox button:active{background:#232b37;color:var(--amber)}
+.hist{display:flex;flex-wrap:wrap;gap:7px;padding:14px 18px 0;min-height:6px}
+.hist span{font-size:11px;color:var(--dim2);border:1px solid var(--line);
+  padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.015)}
+.sout{flex:1;overflow-y:auto;padding:14px 16px 34px}
+.res{position:relative;padding:15px 16px 15px 18px;margin-bottom:10px;
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(180deg,#12161c,#0e1116);transition:.18s}
+.res:active{background:#161b23;border-color:var(--line2)}
+.res::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;
+  border-radius:2px;background:#2d4a5c}
+.res .d{font-size:10.5px;color:#6f8f7c;letter-spacing:.7px;text-transform:none}
+.res .t{font-size:15px;color:#a9c8e6;margin:5px 0 5px;line-height:1.42}
+.res .s{font-size:12.5px;color:var(--dim2);line-height:1.55}
+.empty{color:var(--dim2);font-size:13px;padding:34px 8px;line-height:1.9;text-align:center}
+
+/* ── 详情 ── */
+#sheet{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0d1014,#08090b);
+  transform:translateY(102%);visibility:hidden;
+  transition:transform .3s cubic-bezier(.3,.92,.35,1),visibility .3s;
+  border-radius:18px 18px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+#sheet.on{transform:none;visibility:visible}
+#sheet .bar{display:flex;align-items:center;gap:12px;padding:14px 18px;
+  border-bottom:1px solid var(--line)}
+#sheet .bar button{background:none;border:0;color:var(--amber);font-size:14px}
+#sheet .bar span{font-size:10.5px;color:var(--dim2);letter-spacing:.8px;margin-left:auto}
+#sheet .body{flex:1;overflow-y:auto;padding:22px 20px 56px}
+#sheet h2{font-size:18.5px;font-weight:600;line-height:1.5;margin-bottom:15px;letter-spacing:.2px}
+#sheet p{font-size:14.5px;line-height:1.85;color:#c3c9d3;margin-bottom:12px}
+#sheet .note{font-size:12.5px;color:var(--dim2);border-left:2px solid rgba(224,164,88,.3);
+  padding:3px 0 3px 13px;margin:17px 0;line-height:1.75}
+#sheet .shot{margin-bottom:18px}
+
+table.rec{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0 18px;
+  font-variant-numeric:tabular-nums}
+table.rec th,table.rec td{border-bottom:1px solid rgba(255,255,255,.05);padding:8px 4px;
+  text-align:left;color:#c3c9d3}
+table.rec th{color:var(--dim2);font-weight:400;font-size:10.5px;letter-spacing:.6px}
+table.rec tr.hl td{color:#d98279;background:rgba(120,40,40,.14)}
+
+
+
+/* ── 长文 ── */
+.acc{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.acc .ic{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2b3443,#161a22);font-size:12px;color:#9fb0c4;border:1px solid var(--line)}
+.acc .nm{font-size:12.5px;color:#a9c8e6;letter-spacing:.3px}
+.acc .dt{font-size:10px;color:#4d545f;margin-top:3px;letter-spacing:.4px}
+.art-t{font-size:21px;line-height:1.5;font-weight:600;margin:4px 0 14px;letter-spacing:.2px}
+.art-m{font-size:10.5px;color:#4d545f;margin-bottom:22px;letter-spacing:.6px}
+.art p{font-size:14.5px;line-height:1.95;color:#c6ccd6;margin-bottom:15px}
+.art .q{border-left:2px solid var(--amber);padding:3px 0 3px 15px;margin:20px 0;
+  font-size:15.5px;line-height:1.95;color:#e2c69e;letter-spacing:.2px}
+.foot2{font-size:10.5px;color:#4a515c;border-top:1px solid var(--line);padding-top:15px;
+  margin-top:24px;line-height:1.9;letter-spacing:.3px}
+
+
+/* ── 论坛 ── */
+.fl{padding:15px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.fl-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.fl-u{font-size:12.5px;color:#a9c8e6}
+.fl-lv{font-size:9px;color:#6b7482;border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+.fl-t{font-size:10px;color:#4d545f;margin-left:auto}
+.fl-c{font-size:13.5px;line-height:1.85;color:#c2c8d2}
+/* ── 微博 ── */
+.wb{display:flex;gap:11px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.wb-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2b3443,#161a22);font-size:14px;color:#9fb0c4;border:1px solid var(--line)}
+.wb-b{flex:1;min-width:0}
+.wb-n{font-size:12.5px;color:#a9c8e6}
+.wb-t{font-size:13.5px;line-height:1.85;color:#c6ccd6;margin:6px 0 8px}
+.wb-m{font-size:10px;color:#4d545f;letter-spacing:.3px}
+/* ── 知乎 ── */
+.zh-q{font-size:19px;font-weight:600;line-height:1.5;margin-bottom:14px}
+.zh-m{font-size:10.5px;color:#4d545f;margin-bottom:20px}
+.zh-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.zh-up{margin-left:auto;font-size:10.5px;color:#4d545f}
+/* ── 公文 ── */
+.doc-h{text-align:center;font-size:15px;letter-spacing:3px;color:#dde3ec;margin:6px 0 7px}
+.doc-sub{text-align:center;font-size:10.5px;color:#4d545f;letter-spacing:1.2px;margin-bottom:22px}
+.doc p{font-size:13.5px;line-height:2;color:#c2c8d2;margin-bottom:13px;text-indent:2em}
+/* ── 网盘 ── */
+.cl-file{display:flex;align-items:center;gap:11px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px;color:#c8ced8}
+.cl-file .ic{width:27px;height:27px;border-radius:8px;flex:none;display:grid;place-items:center;
+  background:rgba(255,255,255,.045);font-size:9.5px;color:#7f8b9b;letter-spacing:0}
+.cl-file .sz{margin-left:auto;font-size:10.5px;color:#4d545f}
+/* ── 新闻 ── */
+.nw-paper{display:flex;align-items:baseline;gap:11px;border-bottom:2px solid rgba(255,255,255,.13);padding-bottom:11px;margin-bottom:18px}
+.nw-paper b{font-size:17px;letter-spacing:5px;color:#e2e7ef}
+.nw-paper span{font-size:10px;color:#4d545f;margin-left:auto}
+.nw-t{font-size:19px;line-height:1.5;font-weight:600;margin-bottom:11px}
+.nw-m{font-size:10.5px;color:#4d545f;margin-bottom:19px;letter-spacing:.4px}
+.nw p{font-size:14px;line-height:1.95;color:#c2c8d2;margin-bottom:14px;text-indent:2em}
+
+
+/* ── 人物页 ── */
+.pf{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.pf-av{width:56px;height:56px;border-radius:18px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2b3443,#161a22);border:1px solid var(--line);font-size:20px;color:#a9b8cb}
+.pf-n{font-size:19px;font-weight:600;letter-spacing:.5px}
+.pf-r{font-size:11.5px;color:var(--dim2);margin-top:4px;line-height:1.5}
+.pf-tags{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 4px}
+.rel{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rel .n{font-size:13.5px;color:#c8ced8}
+.rel .r{font-size:10.5px;color:var(--dim2);margin-top:3px}
+/* ── 列表页 ── */
+.lrow{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.lrow .n{font-size:14px;color:#c8ced8}
+.lrow .m{margin-left:auto;font-size:10.5px;color:#4d545f}
+
+/* ── 网页化组件 ── */
+.pg-head{display:flex;align-items:center;gap:9px;padding:2px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.pg-logo{font-size:13px;letter-spacing:2.5px;color:#d8dee8;font-weight:500}
+.pg-nav{margin-left:auto;display:flex;gap:13px;font-size:10.5px;color:var(--dim2);letter-spacing:.5px}
+.pg-nav .on{color:var(--amber)}
+.slogan{font-size:16px;line-height:1.75;color:#d3dae5;margin:6px 0 16px;letter-spacing:.3px}
+.stats{display:flex;gap:9px;margin:16px 0 18px}
+.stat-i{flex:1;background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:13px;padding:11px 6px;text-align:center}
+.stat-i b{display:block;font-size:16px;color:var(--amber);font-weight:600;font-variant-numeric:tabular-nums}
+.stat-i span{font-size:9.5px;color:var(--dim2);letter-spacing:.6px}
+.store{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.store .n{font-size:14px;color:#dce2ea}
+.store .a{font-size:11.5px;color:var(--dim2);margin-top:3px;line-height:1.5}
+.store .tag{flex:none;font-size:9.5px;color:#82a082;border:1px solid rgba(130,160,130,.22);padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+.foot{font-size:10.5px;color:#4a515c;margin-top:18px;padding-top:15px;border-top:1px solid var(--line);line-height:1.9;letter-spacing:.3px}
+
+.rate{display:flex;gap:16px;align-items:center;margin:4px 0 10px}
+.rate .big{font-size:34px;color:var(--amber);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.bars{flex:1}
+.stars{font-size:11px;color:var(--amber);letter-spacing:2px;margin-bottom:6px}
+.bar-row{display:flex;align-items:center;gap:7px;font-size:9px;color:#4d545f;margin-bottom:3px}
+.bar-track{flex:1;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;background:var(--amber);opacity:.7}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.tags .tag{font-size:10.5px;color:#8a93a0;background:rgba(255,255,255,.035);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.rv{padding:15px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rv-top{border-left:2px solid var(--amber);padding-left:13px;margin-left:-15px;background:linear-gradient(90deg,rgba(224,164,88,.055),transparent 70%)}
+.rv-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rv-av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2b3443,#161a22);font-size:11px;color:#9fb0c4}
+.rv-n{font-size:12.5px;color:#c8ced8}
+.rv-d{font-size:10px;color:#4d545f;margin-left:auto;letter-spacing:.4px}
+.rv-t{font-size:13.5px;line-height:1.8;color:#c2c8d2}
+.badge{font-size:9.5px;color:var(--amber);border:1px solid rgba(224,164,88,.28);
+  padding:1px 7px;border-radius:999px;margin-left:2px;letter-spacing:.3px}
+
+.meta2{margin:14px 0 4px}
+.meta2 .row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:13px}
+.meta2 .k{color:var(--dim2);width:64px;flex:none;font-size:12px}
+.meta2 .v{color:#c8ced8}
+.li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.9;color:#c2c8d2;margin-bottom:2px}
+.li::before{content:"";position:absolute;left:3px;top:12px;width:4px;height:4px;border-radius:1px;background:#4a5563}
+.sec{font-size:11px;color:var(--dim2);letter-spacing:1.5px;margin:18px 0 8px}
+pre.code{background:#0b0e12;border:1px solid var(--line);border-radius:12px;padding:14px;
+  font-size:11.5px;line-height:1.85;color:#9fb0c4;overflow-x:auto;margin:10px 0;
+  font-family:ui-monospace,Menlo,monospace}
+.filerow{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:13px;color:#a9c8e6}
+.filerow .sz{margin-left:auto;font-size:10.5px;color:#4d545f}
+.price{font-size:26px;color:#ff6b35;font-weight:600;margin:10px 0 4px}
+.price small{font-size:11px;color:#8a93a0;font-weight:400;margin-left:6px}
+
+/* ── 底栏 ── */
+nav{display:flex;border-top:1px solid var(--line);background:rgba(9,10,13,.96);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav button{flex:1;background:none;border:0;color:var(--dim2);font-size:11.5px;letter-spacing:1.6px;
+  padding:12px 0 calc(13px + env(safe-area-inset-bottom));position:relative;transition:.2s}
+nav button.on{color:var(--amber)}
+nav button.on::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:24px;height:1.5px;background:var(--amber);border-radius:2px;
+  box-shadow:0 0 8px rgba(224,164,88,.6)}
+
+/* ── 开场 ── */
+#boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;
+  padding:0 32px;max-width:560px;margin:0 auto;gap:12px;
+  background:
+    radial-gradient(80% 60% at 50% 18%,rgba(52,62,82,.3),transparent 70%),
+    radial-gradient(60% 40% at 70% 95%,rgba(90,62,28,.16),transparent 70%),#08090b}
+#boot .bt{font-size:28px;letter-spacing:9px;font-weight:200;color:#dfe5ee}
+#boot .bs{font-size:11px;color:var(--dim2);letter-spacing:2px;margin-top:-4px}
+#boot input{background:var(--card2);border:1px solid var(--line2);color:var(--txt);padding:15px;
+  border-radius:15px;font-size:15px;outline:none;margin-top:22px;transition:.2s}
+#boot input:focus{border-color:rgba(224,164,88,.4);box-shadow:0 0 0 3px rgba(224,164,88,.06)}
+#boot button{background:linear-gradient(180deg,#e7b270,#cb8e47);border:0;color:#1d1509;
+  font-weight:600;padding:15px;border-radius:15px;font-size:15px;letter-spacing:3px;
+  box-shadow:0 6px 22px rgba(203,142,71,.2)}
+#boot .bn{font-size:11.5px;color:#41474f;line-height:1.9;margin-top:12px}
+
+/* ── 结局 ── */
+#ending{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;
+  padding:66px 30px 44px;overflow-y:auto;max-width:560px;margin:0 auto;
+  background:radial-gradient(70% 50% at 50% 0,rgba(30,34,44,.5),transparent 70%),#060708}
+#ending.on{display:flex;animation:fade .9s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#ending h2{font-size:19px;font-weight:400;letter-spacing:6px;color:var(--amber);margin-bottom:30px}
+#ending p{font-size:14.5px;line-height:2.05;color:#b3baC5;margin-bottom:15px;animation:in .9s both}
+#ending .stat{font-size:11px;color:#464c58;border-top:1px solid rgba(255,255,255,.06);
+  padding-top:20px;margin-top:26px;letter-spacing:.8px}
+#ending .acts{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+#ending .acts button{background:none;border:1px solid rgba(255,255,255,.08);color:#8b93a1;
+  padding:14px;border-radius:14px;font-size:13.5px;transition:.18s}
+#ending .acts button:active{background:rgba(255,255,255,.03)}
+#ending .accept{color:#9c6569!important;border-color:rgba(120,50,54,.35)!important;
+  font-size:12px!important;opacity:.82}
+#ending input{background:#0f1217;border:1px solid rgba(255,255,255,.08);color:var(--txt);
+  padding:14px;border-radius:13px;font-size:14px;margin-bottom:9px;width:100%;outline:none}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(8px);
+  background:rgba(30,24,15,.96);border:1px solid rgba(224,164,88,.24);color:#d8ab6d;
+  font-size:12px;padding:9px 18px;border-radius:999px;opacity:0;transition:.3s;
+  pointer-events:none;z-index:80;backdrop-filter:blur(8px)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="ava">陈</div>
+    <div class="who">
+      <b>陈屿</b>
+      <span><i class="pulse" id="dot"></i><em id="status" style="font-style:normal">在线</em></span>
+    </div>
+    <div class="right">
+      <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="chapno">00 / 06</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view on" id="v-chat">
+      <div id="log"></div>
+      <div id="choices"></div>
+      <div id="chatbar">
+        <input id="cin" placeholder="在这里输入关键词" autocomplete="off" autocapitalize="off">
+        <button id="csend">↑</button>
+      </div>
+    </section>
+
+    <section class="view" id="v-search">
+      <div class="hero"><div class="logo">检索</div><div class="sub">一次一个关键词</div></div>
+      <div class="sbox">
+        <input id="q" placeholder="输入关键词" autocomplete="off" autocapitalize="off">
+        <button id="go">→</button>
+      </div>
+      <div class="hist" id="hist"></div>
+      <div class="sout" id="sout"></div>
+    </section>
+
+    <div id="sheet">
+      <div class="bar"><button id="back">关闭</button><span id="sd"></span></div>
+      <div class="body" id="sb"></div>
+    </div>
+  </main>
+
+  <nav>
+    <button data-v="chat" class="on">会话</button>
+    <button data-v="search">搜索</button>
+  </nav>
+</div>
+
+<div id="boot">
+  <div class="bt">零点自习室</div>
+  <div class="bs">临川市 · 栖霞路 17 号 3 层 · 24 小时</div>
+  <input id="nick" maxlength="8" placeholder="你的名字">
+  <button id="start">进 入</button>
+  <div class="bn">建议戴耳机，一个人在安静的地方。<br>没有跳脸，但可能会不太舒服。</div>
+</div>
+
+<div id="ending"></div>
+<div id="toast"></div>
+
+<script>
+const IMAGES = {
+  a1: "assets/a1_moments.jpg",
+  a3: "assets/a3_second.jpg",
+  a4: "assets/a4_notice.jpg",
+  a5: "assets/a5_admin.jpg",
+  b1: "assets/b1_cctv.jpg",
+  b2: "assets/b2_card.jpg",
+  b3: "assets/b3_receipt.jpg",
+  b4: "assets/b4_booth.jpg"
+};
+const STORY = {
+  chapters: [
+    { title: "引子", script: [
+      {t:"msg", x:"在吗"},
+      {t:"msg", x:"你是那个会翻网页存档的人对吧"},
+      {t:"msg", x:"我在一个帖子里看到你帮人找过东西"},
+      {t:"msg", x:"我姐失踪十一天了"},
+      {t:"msg", x:"警察说她自己走的"},
+      {t:"msg", x:"她不会的"},
+      {t:"choice", opts:[
+        {text:"你先说清楚，你姐是谁", then:[
+          {t:"msg", x:"陈汀，22，临川大学大四"},
+          {t:"msg", x:"她备考二战，每天都去一家自习室"},
+          {t:"msg", x:"零点自习室，三号店"}
+        ]},
+        {text:"你找错人了", then:[
+          {t:"msg", x:"那你教我，我自己来"},
+          {t:"msg", x:"我没有别人可以问了"},
+          {t:"msg", x:"陈汀，22，临川大学大四"},
+          {t:"msg", x:"她每天去一家叫零点自习室的地方，三号店"}
+        ]}
+      ]},
+      {t:"sys", x:"陈屿发来一张截图"},
+      {t:"img", id:"a1"},
+      {t:"msg", x:"5 月 24 号之后就没消息了"},
+      {t:"msg", x:"她同学的、我爸妈的、派出所的，我都问过了"},
+      {t:"msg", x:"现在只剩网上这些没人看的东西"},
+      {t:"msg", x:"你愿意帮我查吗"}
+    ]},
+
+    { title: "这家店存在吗", script: [
+      {t:"msg", x:"你先帮我查查这家店是不是真的"},
+      {t:"msg", x:"我在网上搜过，搜出来的都是广告"},
+      {t:"msg", x:"你比较会这个"},
+      {t:"await", any:["E1","E2"], nudge:"那家店，我到现在都没亲眼见过。"},
+      {t:"msg", x:"……无人值守，但是每天凌晨维护十三分钟"},
+      {t:"msg", x:"维护什么"},
+      {t:"msg", x:"还有那个点评，说摄像头比座位多"},
+      {t:"msg", x:"正常自习室需要夜班巡检吗"},
+      {t:"msg", x:"我现在过去一趟"},
+      {t:"choice", opts:[
+        {text:"我把地址发你", trust:-1, then:[{t:"msg", x:"谢了"}]},
+        {text:"先别去，我们还没搞清楚", trust:1, then:[
+          {t:"msg", x:"……好"},
+          {t:"msg", x:"那我先把她的打卡记录导出来"}
+        ]}
+      ]},
+      {t:"msg", x:"她那个卡能导出记录"},
+      {t:"msg", x:"我等下发你"}
+    ]},
+
+    { title: "90 天", script: [
+      {t:"msg", x:"这是她从开店到失联的全部记录"},
+      {t:"ev", id:"E3"},
+      {t:"msg", x:"我看了三遍，看不出问题"},
+      {t:"msg", x:"90 次，一天没落"},
+      {t:"msg", x:"她是不是就是……不想联系我们了"},
+      {t:"await", any:["E4","E5","E6"], nudge:"她说过那天雨特别大。我总觉得哪里不对。"},
+      {t:"msg", x:"5 月 10 号那天雨特别大"},
+      {t:"msg", x:"我记得那天学校都停电了"},
+      {t:"choice", opts:[
+        {text:"5 月 10 日那次不是她，有人在替她打卡", then:[]},
+        {text:"她冒雨去了店里", wrong:true, reply:[
+          {t:"msg", x:"地铁都停了，她怎么去"},
+          {t:"msg", x:"你再看看"}
+        ]},
+        {text:"这些记录是假的", wrong:true, reply:[
+          {t:"msg", x:"可前面那 89 次看起来都是真的"},
+          {t:"msg", x:"只有 5 月 10 号那天对不上"}
+        ]}
+      ]},
+      {t:"msg", x:"停电。门禁离线。她根本进不去"},
+      {t:"msg", x:"可记录里她 23:58 刷了卡"},
+      {t:"msg", x:"那是谁刷的"},
+      {t:"choice", opts:[
+        {text:"可能是别人替她打的卡", trust:1, then:[
+          {t:"msg", x:"……"},
+          {t:"msg", x:"那这个别人，是谁"}
+        ]},
+        {text:"我再看看，先别急", trust:-1, then:[
+          {t:"msg", x:"你也在拖"},
+          {t:"msg", x:"算了，我自己想办法"}
+        ]}
+      ]},
+      {t:"msg", x:"我需要一个名字"}
+    ]},
+
+    { title: "夜间巡检员", script: [
+      {t:"msg", x:"谁能随便进出，谁就能替人刷卡"},
+      {t:"msg", x:"我搜了这家店的招聘"},
+      {t:"await", any:["E7"], nudge:"半夜还有人走动，这正常吗。"},
+      {t:"msg", x:"每三十分钟巡视一次"},
+      {t:"msg", x:"记录离座超过十分钟的人"},
+      {t:"msg", x:"不与被观察者交谈"},
+      {t:"msg", x:"这哪是巡检，这是观察"},
+      {t:"msg", x:"工资还是知微那边发的"},
+      {t:"await", any:["K:知微智能"], nudge:"工资不是自习室发的。我一直没想通。"},
+      {t:"msg", x:"一家自习室，为什么要把数据卖给做算法的"},
+      {t:"msg", x:"我姐的专注时长，能卖多少钱"},
+      {t:"choice", opts:[
+        {text:"巡检员能刷卡，所以他可以替人打卡", then:[
+          {t:"msg", x:"对"},
+          {t:"msg", x:"那这个人现在在哪"}
+        ]},
+        {text:"可能只是巧合", wrong:true, reply:[
+          {t:"msg", x:"巧合到每次都是 00:13？"},
+          {t:"msg", x:"你再想想"}
+        ]}
+      ]}
+    ]},
+
+    { title: "午夜巡更", script: [
+      {t:"msg", x:"我翻到一个东西"},
+      {t:"msg", x:"有人在卖三号店的门禁卡"},
+      {t:"await", any:["E8"], nudge:"那个链接还挂在上面。"},
+      {t:"msg", x:"5 月 28 号挂的"},
+      {t:"msg", x:"她失联第四天"},
+      {t:"msg", x:"B 区 07 号，那是她的座位"},
+      {t:"msg", x:"我要买下来，今晚就去"},
+      {t:"choice", opts:[
+        {text:"我把链接发你", trust:-1, then:[{t:"msg", x:"收到"}]},
+        {text:"这卡可能是假的，先别浪费钱", trust:1, then:[
+          {t:"msg", x:"……"},
+          {t:"msg", x:"那你说怎么办"}
+        ]}
+      ]},
+      {t:"msg", x:"这个卖家叫「午夜巡更」"},
+      {t:"msg", x:"我姐手机备忘录里有一行字：午夜巡更 = 宋"},
+      {t:"await", any:["E9"], nudge:"午夜巡更。她为什么要把这个记下来。"},
+      {t:"msg", x:"她不是走了"},
+      {t:"msg", x:"她是被调走了"},
+      {t:"sys", x:"宋云起发来一张截图"},
+      {t:"img", id:"b1"},
+      {t:"msg", x:"5 月 24 号 00:13，B 区走廊"},
+      {t:"msg", x:"这个人穿的不是工服"},
+      {t:"msg", x:"被调走是什么意思"}
+    ]},
+
+    { title: "名单", script: [
+      {t:"msg", x:"我姐是不是……不回来了"},
+      {t:"msg", x:"我在她电脑里翻到一个 github 账号"},
+      {t:"await", any:["K:github","K:zero-hour"], nudge:"她电脑里那个账号，我还没看完。"},
+      {t:"msg", x:"一个离职的实习生"},
+      {t:"msg", x:"他忘了删东西"},
+      {t:"msg", x:"deploy 下面有个 notes"},
+      {t:"msg", x:"里面有一串乱的字符，我看不懂"},
+      {t:"await", any:["K:audit.zerohour.local/rt3"], nudge:"那串字符我盯了一晚上，还是不懂。"},
+      {t:"msg", x:"进去了"},
+      {t:"msg", x:"这是一张表"},
+      {t:"msg", x:"编号、区域、连续天数、评分、状态"},
+      {t:"msg", x:"0447"},
+      {t:"msg", x:"那是我姐的卡号"},
+      {t:"img", id:"b3"},
+      {t:"msg", x:"她办卡那天的小票，一直夹在书里"},
+      {t:"choice", opts:[
+        {text:"你也在名单上。S-0451，可能是你", trust:1, then:[
+          {t:"msg", x:"……"},
+          {t:"msg", x:"难怪他们给我发消息"}
+        ]},
+        {text:"先别管这个，我们把材料整理好", trust:-1, then:[
+          {t:"msg", x:"好"}
+        ]}
+      ]},
+      {t:"msg", x:"等一下"},
+      {t:"msg", x:"有人加我"},
+      {t:"sys", x:"知微智能 请求添加你为好友"},
+      {t:"msg", x:"她说我的专注力画像很符合标准"},
+      {t:"msg", x:"她说一天五百"},
+      {t:"end"}
+    ]}
+  ],
+
+  evidence: {
+    A1:{n:"朋友圈截图", d:"5 月 24 日 00:02，定位：零点自习室（三号店）。配文「今天又是最后一个走的」。", img:"pyq"},
+    E1:{n:"官网营业时间", d:"写着「24 小时无人值守」，底部小字：每日 00:00–00:13 系统维护，暂停预约。"},
+    E2:{n:"差评：十二个摄像头", d:"「隔间没有窗。摄像头比座位多，我数了一下至少十二个。半夜总有人在过道来回走。」"},
+    E3:{n:"90 天打卡记录", d:"3/1–5/24 全勤 90 次。每周三签退都是 00:13，一次不差。5/10 显示 23:58 进门。", table:"rec"},
+    E4:{n:"四月专注榜", d:"陈汀第 3（203 小时）。第 1、2 名账号已注销。榜单由知微智能提供数据支持。"},
+    E5:{img:"a4", n:"5 月 10 日停电通知", d:"20:00–24:00 全店停电，门禁与打卡系统离线，暂停营业。"},
+    E6:{n:"同日微博定位", d:"5 月 10 日 23:41 在临川大学·图书馆。人不在店里。"},
+    E7:{n:"夜间巡检员招聘", d:"每 30 分钟巡视，记录离座超 10 分钟者，不与被观察者交谈。由数据团队管理。"},
+    E8:{img:"b2", n:"门禁卡在售", d:"5 月 28 日挂出，B 区 07 号，卖家「午夜巡更」。售价 60。"},
+    E9:{n:"宋云起的证词", d:"「她不是走了，她是被调走了。别去找她，她现在是那边的人。」"},
+    E10:{img:"a5", n:"后台名单", d:"S-0445 已注销 / S-0446 已注销 / S-0447 已转化 / S-0451 待接触。", table:"sys"}
+  },
+
+  results: {
+    r1_1:{d:"zerohour-study.com", t:"零点自习室｜24 小时无人值守", s:"36 个独立隔间 · 全程静音 · 无人值守 · 月卡 299 起",
+      body:["首页是一排亮着灯的隔间，没有一个人。","「36 个独立隔间，全程静音，无人值守。」","门店列表：一号店（临川大学店）／二号店（火车站店）／三号店（栖霞路店）"],
+      note:"页面最底部有一行灰色小字：营业时间 00:00–24:00。每日 00:00–00:13 为系统维护时段，暂停预约与入场。", ev:"E1"},
+
+    r1_2:{d:"dianping.linchuan.com", t:"零点自习室（三号店）4.8 分", s:"1987 条评价 · 人均 299 元 · 栖霞区",
+      body:["好评关键词：安静、便宜、座位舒服、没有推销。","最新一条，3 天前：「办卡的时候说随时能退，退的时候说协议里写了不退。」"]},
+
+    r1_3:{d:"tuan.linchuan.com", t:"月卡 299 元｜零点自习室三号店", s:"含 B 区固定座位 · 智能门禁 · 可续卡",
+      body:["月卡 299，季卡 799，含 B 区固定座位。","详情页第 4 张图是一张收据，拍得很随手。"],
+      note:"收据编号：No.0447。你当时没在意。"},
+
+    r1_4:{d:"zerohour-study.com/store/3", t:"三号店｜栖霞路 17 号 3 层", s:"36 个隔间 · A/B/C 三区 · 智能门禁",
+      body:["地址：栖霞区栖霞路 17 号 3 层。","36 个隔间，分 A/B/C 三区，B 区靠里，没有窗。","「本店采用智能门禁，凭卡进出，无需前台。」"], img:"b4"},
+
+    r1_5:{d:"dianping.linchuan.com", t:"2 星｜安静是安静，就是有点怪", s:"用户「睡不着的鱼」· 11 天前",
+      body:["「隔间没有窗。摄像头比座位多，我数了一下至少十二个。」","「半夜总有人在过道来回走，脚步很轻。我问过一次，说是巡检。」","「正常自习室需要夜班巡检吗？」"], ev:"E2"},
+
+    r1_6:{d:"qicha.linchuan.com", t:"临川零刻科技有限公司", s:"法定代表人：周慕之 · 成立 2021 · 注册资本 500 万",
+      body:["经营范围：自习室管理服务；教育咨询；数据处理和存储服务。","参保人数 12。","一家自习室，经营范围里有「数据处理」。"]},
+
+    r1_7:{d:"mp.weixin.qq.com", t:"《我们不卖时间，我们卖专注》", s:"对话零刻科技创始人周慕之 · 阅读 2.3 万",
+      body:["「现代人最贵的东西不是时间，是专注。」","「我们做的事很简单——把专注变成可以度量的东西。」","文末一行小字：本文由知微智能提供数据支持。"]},
+
+    r2_2:{d:"mp.weixin.qq.com", t:"四月专注榜｜零点自习室", s:"数据支持：知微智能 · 专注力评估引擎 v3.2",
+      body:["第 1 名：L（B 区 02）　专注时长 214 小时","第 2 名：M（B 区 05）　专注时长 209 小时","第 3 名：汀（B 区 07）　专注时长 203 小时","……"],
+      note:"注：L 与 M 的账号已注销，数据不再更新。榜单每周一更新，仅统计签约用户。", ev:"E4"},
+
+    r2_4:{d:"zerohour-study.com/notice", t:"5 月 10 日停电通知", s:"发布于 5 月 9 日 · 三号店",
+      body:["5 月 10 日 20:00–24:00，三号店因线路检修全店停电。","门禁与打卡系统离线，暂停营业，请勿前往。"], ev:"E5", img:"a4"},
+
+    r2_5:{d:"linchuanwanbao.com", t:"暴雨红色预警：地铁 2 号线全线停运", s:"5 月 10 日 18:40",
+      body:["18:40 发布暴雨红色预警。","地铁 2 号线 21:40 起全线停运，多条公交线路中断。","次日凌晨 2 点解除。"]},
+
+    r2_6:{d:"weibo.com/u/5702…", t:"汀", s:"关注 89 · 粉丝 213",
+      body:["5 月 10 日 23:41：在临川大学·图书馆。配图是白茫茫的雨，和一杯凉掉的豆浆。","5 月 24 日 00:02：最后一次转发，一条关于「数据授权」的法律科普。"], ev:"E6"},
+
+    r3_1:{d:"job.linchuan.com", t:"夜间巡检员（兼职）｜临川零刻科技", s:"时薪 60 · 22:00–次日 01:00 · 招 2 人",
+      body:["岗位职责：","1. 每 30 分钟巡视一次，记录异常声响；","2. 记录离座超过 10 分钟的用户，标注时间段；","3. 不与被观察者交谈，不做眼神接触。","","任职要求：能接受长时间静默观察，情绪稳定，无幽闭恐惧。"],
+      note:"备注：本岗位由合作方数据团队统一管理，工资由合作方发放。", ev:"E7"},
+
+    r3_2:{d:"job.linchuan.com", t:"评论区（7 条）", s:null,
+      body:["「干过两个月，其实挺轻松，就是走。走一晚上。」","「有人问你在干嘛吗？——没人问。」","「工资是知微那边发的，不是自习室。」"]},
+
+    r3_3:{d:"zhiwei-ai.com", t:"知微智能｜专注力算法", s:"为教育、办公、内容平台提供专注力评估与行为建模",
+      body:["「我们为教育、办公、内容平台提供专注力评估与行为建模服务。」","「已累计标注 12 万小时真实场景专注数据。」","合作场地遍布全国 40 余座城市。"]},
+
+    r3_4:{d:"zhiwei-ai.com/careers", t:"数据采集实习生", s:"日薪 500 · 长期夜班 · 保密协议",
+      body:["工作内容：在合作场地进行现场行为记录与标注。","要求：可接受长期夜班，能保守项目细节。","转正后可按样本量结算。"]},
+
+    r3_5:{d:"zhihu.com/question/…", t:"在自习室上班是什么体验？", s:"217 个回答 · 匿名用户",
+      body:["匿名回答：「别去。你不是员工，你是摄像头的一部分。」","这条回答有 3 个赞。"]},
+
+    r4_1:{d:"xianyu.com/item/…", t:"零点自习室三号店 门禁卡", s:"¥60 · 发布于 5 月 28 日 · 卖家：午夜巡更",
+      body:["「三号店 B 区 07 号隔间的卡，还能刷。」","「人已经不在本地了，留着没用。」","配图是一张卡，边角磨白，印着 B-07。"], ev:"E8", img:"a3"},
+
+    r4_2:{d:"xianyu.com/u/…", t:"午夜巡更", s:"在售 3 · 卖出 12 · 信用 极好",
+      body:["在售：门禁卡、一副降噪耳机、「巡检用手电（几乎全新）」。","历史评价：「老板人很好，说是以前在自习室上夜班。」"]},
+
+    r4_3:{d:"xianyu.com/item/…/msg", t:"卖家留言", s:"仅对持有该商品链接的人可见",
+      body:["「你要是来问陈汀的事，就问对人了。」","「我只能说一句：她不是走了，她是被调走了。」","「别去找她。她现在是那边的人。」"],
+      note:"发信人：宋云起。三号店前任夜间巡检员，5 月 26 日离职。", ev:"E9"},
+
+    r5_1:{d:"github.com", t:"zerohour-intern/notes", s:"离职交接 · 1 star · 最后提交 5 月 26 日",
+      body:["一个几乎没人 star 的仓库。","README 只有一行：部署说明见 deploy/notes.md","最后一次提交：5 月 26 日，作者 songyq。"]},
+
+    r5_2:{d:"github.com", t:"deploy/notes.md", s:"记得用完删掉",
+      body:["# 后台地址（内网）","# 2024-11 迁移后：","# c3lzL2F1ZGl0L3J0Mw==","# 记得用完删掉"],
+      note:"提交信息：「忘了删，反正也没人看」。这串字符看起来像 base64，末尾有两个等号。"},
+
+    r5_3:{d:"audit.zerohour.local", t:"内部审计后台 · 样本总览", s:"仅限内网访问（已失效）",
+      body:["你打开了那张表。"], table:"sys", ev:"E10", img:"a5"}
+  },
+
+  keywords: [
+    {w:"零点自习室", syn:["零点","自习室","零刻","零点自习"], ch:1, res:["r1_1","r1_2","r1_3"]},
+    {w:"三号店", syn:["三店","栖霞路","栖霞"], ch:1, res:["r1_4","r1_5"]},
+    {w:"零刻科技", syn:["零刻","周慕之"], ch:1, res:["r1_6","r1_7"]},
+
+    {w:"排行榜", syn:["榜单","专注榜","四月"], ch:2, res:["r2_2"]},
+    {w:"停电", syn:["5月10日","五月十日","暴雨"], ch:2, res:["r2_4","r2_5"]},
+    {w:"汀", syn:["微博"], ch:2, res:["r2_6"]},
+
+    {w:"招聘", syn:["巡检","夜班","兼职"], ch:3, res:["r3_1","r3_2"]},
+    {w:"知微智能", syn:["知微"], ch:3, res:["r3_3","r3_4"]},
+    {w:"自习室上班", syn:["体验","上班","夜班体验"], ch:3, res:["r3_5"]},
+
+    {w:"门禁卡", syn:["卡","闲鱼","二手"], ch:4, res:["r4_1","r4_2"]},
+    {w:"午夜巡更", syn:["卖家"], ch:4, res:["r4_2"]},
+    {w:"宋云起", syn:["宋"], ch:4, need:"E8", res:["r4_3"]},
+
+    {w:"github", syn:["仓库","zero-hour","zerohour"], ch:5, res:["r5_1","r5_2"]},
+    {w:"deploy", syn:["notes","notes.md"], ch:5, res:["r5_2"]},
+    {w:"audit.zerohour.local/rt3", syn:["c3lzL2F1ZGl0L3J0Mw==","sys/audit/rt3","audit","后台"], ch:5, res:["r5_3"]}
+  ]
+};
+/* ===== 富页面数据（覆盖上面的简版） ===== */
+Object.assign(STORY.results, {
+  r1_1: {
+    d:"zerohour-study.com", t:"零点自习室｜24 小时无人值守", page:"site",
+    brand:"零点自习室 ZEROHOUR", nav:["首页","门店","价格","关于"], img:"b4",
+    slogan:"把一整晚交给一张桌子。36 个独立隔间，全程静音，无人值守。",
+    stats:[["门店","12 家"],["隔间","430+"],["在读会员","21,000"]],
+    stores:[
+      {n:"一号店 · 临川大学店", a:"学府路 8 号 2 层 · 有窗 · 24 小时", s:"营业中"},
+      {n:"二号店 · 火车站店", a:"站前广场 B1 · 24 座 · 24 小时", s:"营业中"},
+      {n:"三号店 · 栖霞路店", a:"栖霞路 17 号 3 层 · 36 座 · 无窗", s:"营业中"}
+    ],
+    body:["本店采用智能门禁，凭卡进出，无需前台。","月卡 299 元起，含固定座位与储物格。"],
+    foot:"营业时间 00:00–24:00　·　每日 00:00–00:13 为系统维护时段，暂停预约与入场　·　京ICP备 2024-0881 号",
+    ev:"E1"
+  },
+
+  r1_2: {
+    d:"dianping.linchuan.com", t:"零点自习室（三号店）", page:"review",
+    rating:{ score:4.8, count:1987, dist:[86,9,3,1,1] },
+    tags:["安静","便宜","座位舒服","有插座","没有推销","隔音好"],
+    reviews:[
+      {u:"睡不着的鱼", s:2, d:"11 天前", top:true, t:"隔间没有窗。摄像头比座位多，我数了一下至少十二个。半夜总有人在过道来回走，脚步很轻。我问过一次，说是巡检。正常自习室需要夜班巡检吗？"},
+      {u:"L.", s:5, d:"18 天前", t:"安静是真的安静，戴着耳机都能听见自己呼吸。月卡 299 在市区算便宜了。"},
+      {u:"南风", s:4, d:"1 个月前", t:"B 区靠里信号不太好，正好戒手机。就是空调有点冷，建议带件外套。"},
+      {u:"momo", s:5, d:"1 个月前", t:"前台没人，全靠小程序。第一次去有点懵，门口刷码就能进。"},
+      {u:"阿吉", s:3, d:"2 个月前", t:"办卡的时候说随时能退，退的时候说协议里写了不退。这条有点坑。"},
+      {u:"路人甲", s:4, d:"2 个月前", t:"晚上十一点去还有位置，适合我这种夜猫子。"},
+      {u:"琪琪", s:5, d:"3 个月前", t:"老板人挺好的，有次忘带卡，远程帮我开了门。"}
+    ],
+    ev:"E2"
+  },
+
+  r1_3: {
+    d:"tuan.linchuan.com", t:"月卡 299 元｜零点自习室三号店",
+    body:["月卡 299，季卡 799，含 B 区固定座位。","套餐包含：固定隔间、储物格、台灯、免费热水。","已售 3,214 份 · 有效期 30 天 · 不可退"],
+    note:"详情页第 4 张图是一张收据，拍得很随手。收据编号：No.0447。你当时没在意。"
+  },
+
+  r1_4: {
+    d:"zerohour-study.com", t:"三号店｜栖霞路 17 号 3 层", page:"site",
+    brand:"零点自习室 · 三号店", nav:["概览","座位","价格"], img:"b4",
+    slogan:"36 个隔间，分 A / B / C 三区。B 区靠里，最安静。",
+    stats:[["隔间","36"],["摄像头","12"],["开放","24h"]],
+    stores:[
+      {n:"A 区 01–12 号", a:"靠门 · 有窗 · 通宵开放", s:"12 座"},
+      {n:"B 区 01–12 号", a:"靠里 · 无窗 · 22:00 后仅此区亮灯", s:"12 座"},
+      {n:"C 区 01–12 号", a:"靠窗 · 单人隔断", s:"12 座"}
+    ],
+    body:["本店采用智能门禁，凭卡进出，无需前台。"],
+    foot:"栖霞路 17 号 3 层 · 地铁 2 号线栖霞路站 B 口步行 4 分钟"
+  },
+
+  r2_2: {
+    d:"mp.weixin.qq.com", t:"四月专注榜｜零点自习室",
+    body:[
+      "第 1 名　L（B 区 02）　专注时长 214 小时　已注销",
+      "第 2 名　M（B 区 05）　专注时长 209 小时　已注销",
+      "第 3 名　汀（B 区 07）　专注时长 203 小时",
+      "第 4 名　小满（A 区 03）　专注时长 188 小时",
+      "第 5 名　K（C 区 09）　专注时长 176 小时",
+      "……"
+    ],
+    note:"数据支持：知微智能 · 专注力评估引擎 v3.2。榜单每周一更新，仅统计签约用户。",
+    ev:"E4"
+  },
+
+  r3_1: {
+    d:"job.linchuan.com", t:"夜间巡检员（兼职）", page:"job",
+    meta:[["薪资","60 元 / 小时"],["时间","22:00 – 次日 01:00"],["地点","栖霞路 17 号 3 层"],["招聘","2 人"],["发布","临川零刻科技有限公司"]],
+    sections:[
+      {h:"岗位职责", items:[
+        "每 30 分钟巡视一次全场，记录异常声响",
+        "记录离座超过 10 分钟的用户，标注时间段",
+        "检查门禁与照明，处理突发情况",
+        "不与被观察者交谈，不做眼神接触"]},
+      {h:"任职要求", items:[
+        "能接受长时间静默观察，情绪稳定",
+        "无幽闭恐惧，可长期夜班",
+        "能保守项目细节"]}
+    ],
+    note:"备注：本岗位由合作方数据团队统一管理，工资由合作方发放。",
+    ev:"E7"
+  },
+
+  r3_2: {
+    d:"job.linchuan.com", t:"评论区（7 条）", page:"review",
+    reviews:[
+      {u:"前员工", s:5, d:"3 个月前", top:true, t:"干过两个月，其实挺轻松，就是走。走一晚上。"},
+      {u:"匿名", s:4, d:"5 个月前", t:"有人问你在干嘛吗？——没人问。"},
+      {u:"老宋", s:3, d:"半年前", t:"工资是知微那边发的，不是自习室。"}
+    ]
+  },
+
+  r4_1: {
+    d:"xianyu.com", t:"零点自习室三号店 门禁卡 B区07号", page:"market",
+    img:"a3", price:"60", ship:"包邮",
+    body:["B 区靠里，卡还能刷，已退租，不议价。","卡面有磨损，不影响使用。"],
+    seller:"午夜巡更", sellerinfo:"卖出 12 件 · 信用极好 · 5 月 28 日 22:41 发布",
+    foot:"浏览 231 · 想要 17 · 留言 3",
+    ev:"E8"
+  },
+
+  r5_1: {
+    d:"github.com", t:"zerohour-intern/notes", page:"code",
+    files:[["deploy/","文件夹"],["deploy/notes.md","412 B"],["README.md","38 B"]],
+    code:"# 离职交接\n# 部署说明见 deploy/notes.md",
+    body:["1 star · 0 fork · 最后提交 5 月 26 日"],
+    note:"作者 songyq，5 月 26 日注销账号。"
+  },
+
+  r5_2: {
+    d:"github.com", t:"deploy/notes.md", page:"code",
+    code:"# 后台地址（内网）\n# 2024-11 迁移后：\n# c3lzL2F1ZGl0L3J0Mw==\n# 记得用完删掉",
+    body:["提交信息：「忘了删，反正也没人看」"],
+    note:"这串字符看起来像 base64，末尾有两个等号。"
+  }
+});
+
+/* 搜索索引微调 */
+STORY.keywords.forEach(k => {
+  if(k.w === "三号店") k.res = ["r1_4", "r1_2"];
+});
+
+/* ===== 关于我们：创始人访谈全文 ===== */
+STORY.results.r1_7 = {
+  d:"mp.weixin.qq.com", t:"我们不卖时间，我们卖专注", page:"article",
+  account:"零点自习室", date:"2024-11-08 21:14",
+  meta:"采访 / 编辑：临川零刻品牌部　·　阅读 23,104　·　在看 412",
+  body:[
+    "采访约在周三下午。周慕之来得比约定时间早二十分钟，一个人坐在三号店最里面的隔间，灯没开。",
+    "他说这里白天没什么人，晚上才满。「白天属于上班的人，晚上属于想换个活法的人。」",
+    ">「现代人最贵的东西不是时间，是专注。时间可以挤，专注挤不出来。」",
+    "我们提到「教育」两个字，他笑了一下，说别用这个词。但他自己也承认，最早那批会员，确实是被一张「专注排行榜」留下来的。",
+    "「你把一个人的努力变成数字，他就会开始为这个数字努力。这不算骗，只是把看不见的东西让他看见了。」",
+    "我们问他，自习室为什么需要夜间巡检。",
+    "「安全。有人低血糖晕在里面，有人通宵三天。总得有人看一眼。」",
+    ">「我们不卖座位。我们卖的是一个人愿意坐下来的那几个小时。」",
+    "采访快结束时，他提到公司正在和一家人工智能企业合作，把「专注」变成可以训练的数据。",
+    "「样本要干净。一个人连续九十天，同一张桌子，同一个时间段。这种人不多。」",
+    "他说这话的时候，走廊的灯刚好灭了一段，又亮起来。"
+  ],
+  foot:"本文由知微智能提供数据支持 · 阅读 23,104 · 在看 412 · 转载请联系后台"
+};
+
+/* 官网导航可跳转 */
+STORY.results.r1_1.navlinks = { "门店":"r1_4", "关于":"r1_7", "价格":"r1_3" };
+STORY.results.r1_4.navlinks = { "概览":"r1_1" };
+
+/* ===== 扩充：同寝 / 旧闻 / 云盘 ===== */
+Object.assign(STORY.results, {
+  r4a: {
+    d:"weibo.com", t:"小满不是满", page:"weibo",
+    account:"小满不是满", handle:"@小满不是满", bio:"临川大学 22 级 · 汉语言 · 室友失联中",
+    posts:[
+      {d:"6 月 1 日 21:40", like:"12", t:"有人私信问我在哪，问得特别细：几点回宿舍、走哪条路。头像是卡通的，我拉黑了。"},
+      {d:"5 月 26 日 08:12", like:"341", t:"寻人。陈汀，22 岁，5 月 24 日后失联。我室友。她不像是会不告而别的人。"},
+      {d:"5 月 12 日 23:03", like:"5", t:"她把台灯留给我了，说用不上了。我还笑她考完试就不要台灯了。"},
+      {d:"4 月 30 日 19:22", like:"23", t:"室友又在自习室卷到一点。给她留了酸奶，放门口了。"}
+    ],
+    ev:"E11"
+  },
+
+  r4b: {
+    d:"tieba.baidu.com", t:"有没有人最近见过陈汀？", page:"forum",
+    forum:"临川大学吧", author:"小满不是满", time:"5 月 26 日 08:20", count:23,
+    floors:[
+      {u:"小满不是满", lv:"楼主", t:"08:20", c:"我室友，22 级社会学，5 月 24 号晚上出门之后再没回来。手机 25 号就关机了。她平时每天都会回宿舍。有没有人这两天见过她？"},
+      {u:"路过的猫", lv:"3 级", t:"08:41", c:"南门那家便利店，5 月 20 号晚上十一点多见过她。穿的不是她平时的衣服，像个马甲，深灰色的。"},
+      {u:"匿名用户", lv:"", t:"09:02", c:"别找了。"},
+      {u:"小满不是满", lv:"楼主", t:"09:05", c:"什么意思"},
+      {u:"匿名用户", lv:"", t:"09:06", c:"（该用户已注销）"},
+      {u:"阿吉", lv:"7 级", t:"11:20", c:"我上个月在三号店办卡，也见过一个穿马甲的女人在走廊里走。当时以为是保洁。"},
+      {u:"路过的猫", lv:"3 级", t:"13:55", c:"楼主去报警了吗"}
+    ],
+    ev:"E12"
+  },
+
+  r4c: {
+    d:"zhihu.com", t:"在 24 小时自习室上夜班是什么体验？", page:"zhihu",
+    q:"在 24 小时自习室上夜班是什么体验？", qmeta:"217 个回答 · 1.2 万人关注",
+    answers:[{
+      u:"宋云起", badge:"前·夜间巡检员", up:"1,204",
+      ps:[
+        "干过四个月。说点能说的。",
+        "工作内容就是走。每三十分钟一趟，从门口走到最里面，再走回来。不能看手机，不能坐下，不能和里面的人说话。",
+        "最开始我以为是在防偷。后来发现不是。偷东西的不会有那么整齐的作息。",
+        "他们要的是「谁在什么时候离开了多久」。我每天交一张表，表上有时间、座位号、离开时长。",
+        "第四个月，主管问我愿不愿意「转观察员」。我问观察员和巡检员有什么区别。他说，巡检员要走路，观察员只要坐着看屏幕。",
+        "我没签。所以我现在在这里回答问题。",
+        "签了的人，后来都不怎么说话了。"
+      ]
+    }],
+    ev:"E13"
+  },
+
+  r5a: {
+    d:"linchuanwanbao.com", t:"女子失联三月后自行返家 家属称「她说不记得了」", page:"news",
+    paper:"临川晚报", date:"2022-09-14 · A07",
+    meta:"记者 周敏　·　2022 年 9 月 14 日",
+    body:[
+      "今年 6 月，家住栖霞区的李女士报警称，其女儿小林（化名）自 6 月 3 日起失联。",
+      "小林 24 岁，事发前在城东一家付费自习室备考。家属称，她最后一次出现在自习室门口，监控显示她当晚离开后未再返回。",
+      "9 月 2 日，小林自行回到家中。家属表示，她身体无恙，但对过去三个月的经历「说不记得了」。",
+      "记者多次联系该自习室所属公司，截至发稿未获回应。",
+      "据知情人士透露，该公司在本地另有三家门店，均采用无人值守模式。"
+    ],
+    foot:"责任编辑：赵　·　本文有删节",
+    ev:"E14"
+  },
+
+  r5b: {
+    d:"wenshu.court.gov.cn", t:"（2023）临栖民初 1187 号", page:"doc",
+    docTitle:"临川市栖霞区人民法院　民事判决书", docSub:"（2023）临栖民初 1187 号",
+    body:[
+      "原告：宋某，男，1996 年出生。被告：临川零刻科技有限公司。",
+      "原告诉称：其于 2022 年 11 月至 2023 年 2 月期间在被告处从事夜间巡检工作，双方未签订书面劳动合同，被告亦未为其缴纳社会保险。",
+      "被告辩称：原告系合作方派驻人员，与被告不存在劳动关系。",
+      "经审理查明：原告工作期间由被告排班、考勤，工资由第三方代发。原告提交的《夜间工作记录表》显示，其岗位职责包括记录在店人员的离座时长。",
+      "本院认为：原告从事的工作系被告业务的组成部分，接受被告管理，应认定存在事实劳动关系。",
+      "另查明，被告内部设有「观察员」岗位，与「夜间巡检员」分属不同序列，前者不对外招聘。",
+      "判决如下：被告支付原告未签订书面劳动合同二倍工资差额……"
+    ],
+    note:"落款日期：2023 年 4 月 11 日。",
+    ev:"E15"
+  },
+
+  r6a: {
+    d:"pan.linchuan.com", t:"交接材料（离职前备份）", page:"cloud",
+    share:"songyq 的分享",
+    files:[["排班表_2024.xlsx","18 KB","XLS"],["B区_0524.mp4","412 MB","MP4"],["交接说明.txt","2 KB","TXT"]],
+    body:["分享时间：2024-05-26 03:12","提取码：4x7k"],
+    foot:"该分享已被创建者删除（当前为缓存预览页）",
+    ev:"E16"
+  },
+
+  r6b: {
+    d:"pan.linchuan.com", t:"交接说明.txt", page:"code",
+    t2:"交接说明.txt",
+    code:"给下一个干这个的：\n\n1. 表按周交，别自己留底。\n2. 看见穿便服的，不要问。\n3. 名单不在系统里，编号在卡上。\n4. 他们说这叫观察员，不叫巡检。\n5. 我没签。所以我走了。\n\n——宋",
+    body:["最后修改：2024-05-26 03:07"],
+    note:"「编号在卡上」——卡片上的编号，就是名单里的编号。",
+    ev:"E17"
+  }
+});
+
+/* 关键字：把原第 5 章（名单）整体后移 3 章 */
+STORY.keywords.forEach(k => { if(k.ch === 5) k.ch = 8; });
+STORY.keywords.push(
+  {w:"小满", syn:["室友","微博","小满不是满"], ch:5, res:["r4a"]},
+  {w:"贴吧", syn:["帖子","南门","吧友"], ch:5, res:["r4b"]},
+  {w:"知乎", syn:["回答","提问"], ch:5, res:["r4c"]},
+  {w:"2022", syn:["旧闻","失联","新闻","晚报"], ch:6, res:["r5a"]},
+  {w:"判决", syn:["裁判文书","劳动争议","法院","观察员"], ch:6, res:["r5b"]},
+  {w:"云盘", syn:["链接","分享","交接材料"], ch:7, res:["r6a"]},
+  {w:"交接说明", syn:["交接","txt"], ch:7, need:"E16", res:["r6b"]}
+);
+
+/* 新增三章，插在「名单」之前 */
+const _newChapters = [
+  { title:"同寝的人", script:[
+    {t:"msg", x:"我姐有个室友，叫小满。"},
+    {t:"msg", x:"她今天加我，说有些东西想给我看。"},
+    {t:"msg", x:"但她又不敢直接发。"},
+    {t:"await", any:["E11","K:小满"], nudge:"她让我自己去看她主页。"},
+    {t:"msg", x:"5 月 12 号那条，她把台灯留给了小满。"},
+    {t:"msg", x:"说「用不上了」。"},
+    {t:"msg", x:"三天后她又发了一条寻人。"},
+    {t:"await", any:["E12","K:贴吧"], nudge:"那个帖子下面，有人回了一句。"},
+    {t:"msg", x:"5 月 20 号，有人在南门便利店见过她。"},
+    {t:"msg", x:"穿的不是她自己的衣服，像个马甲。"},
+    {t:"msg", x:"马甲。是工服吗。"},
+    {t:"msg", x:"下面还有个人回「别找了」，然后账号就没了。"},
+    {t:"choice", opts:[
+      {text:"先把这些都截图存下来，别惊动任何人", trust:1, then:[
+        {t:"msg", x:"嗯。"},
+        {t:"msg", x:"我存了三个备份。"}
+      ]},
+      {text:"去问问那个「别找了」是谁", trust:-1, then:[
+        {t:"msg", x:"号已经注销了。"},
+        {t:"msg", x:"……你说得对，我冲动了。"}
+      ]}
+    ]},
+    {t:"msg", x:"还有个人，在知乎回答过一个问题。"},
+    {t:"msg", x:"「在 24 小时自习室上夜班是什么体验」。"},
+    {t:"await", any:["E13","K:知乎"], nudge:"那个回答的人，也是干夜班的。"},
+    {t:"msg", x:"回答的人叫宋云起。"},
+    {t:"msg", x:"他说他干了四个月，然后被问要不要「转观察员」。"},
+    {t:"msg", x:"巡检员要走路，观察员只要坐着看屏幕。"},
+    {t:"msg", x:"他没签。"},
+    {t:"msg", x:"所以他现在还能在网上说话。"}
+  ]},
+
+  { title:"旧闻", script:[
+    {t:"msg", x:"我去翻了 2022 年的报纸。"},
+    {t:"await", any:["E14","K:2022"], nudge:"两年前，也发生过一次。"},
+    {t:"msg", x:"2022 年 6 月，一个女生在另一家店失联。"},
+    {t:"msg", x:"三个月后，她自己回来了。"},
+    {t:"msg", x:"记者问她去哪了，她说不记得。"},
+    {t:"msg", x:"同一个老板。同一套打卡系统。"},
+    {t:"msg", x:"我又去查了法院公示。"},
+    {t:"await", any:["E15","K:判决"], nudge:"告他们的那个人，也干过夜班。"},
+    {t:"msg", x:"一个员工告他们：强制夜班，没签合同。"},
+    {t:"msg", x:"判决书里第一次出现「观察员」这个词。"},
+    {t:"msg", x:"不是巡检员。是观察员。"},
+    {t:"msg", x:"而且不对外招聘。"},
+    {t:"msg", x:"那观察员是从哪来的。"}
+  ]},
+
+  { title:"云盘", script:[
+    {t:"msg", x:"宋云起给我发了个链接。"},
+    {t:"msg", x:"他说这是他能给的全部。"},
+    {t:"await", any:["E16","K:云盘"], nudge:"他把离职前的东西备份了一份。"},
+    {t:"msg", x:"三个文件。"},
+    {t:"msg", x:"排班表，一段监控，一个 txt。"},
+    {t:"msg", x:"监控是 5 月 24 号那天的。"},
+    {t:"await", any:["E17","K:交接说明"], nudge:"那个 txt 里，写了点他没在知乎上说的事。"},
+    {t:"msg", x:"「名单不在系统里，编号在卡上。」"},
+    {t:"msg", x:"他最后写了一句：我没签，所以我走了。"},
+    {t:"msg", x:"没签的人可以走。"},
+    {t:"msg", x:"那签了的人呢。"},
+    {t:"msg", x:"卡。0447。"}
+  ]}
+];
+
+const _idx = STORY.chapters.findIndex(c => c.title === "名单");
+STORY.chapters.splice(_idx, 0, _newChapters[0], _newChapters[1], _newChapters[2]);
+
+/* 名单章开头接上上面 */
+const _md = STORY.chapters.find(c => c.title === "名单");
+_md.script[0] = { t:"msg", x:"编号在卡上。那名单在哪。" };
+
+/* ===== 可搜的人物与档案 ===== */
+Object.assign(STORY.results, {
+  rp1: {
+    d:"qicha.linchuan.com", t:"周慕之", page:"profile",
+    name:"周慕之", role:"临川零刻科技有限公司 法定代表人 · 执行董事",
+    tags:["关联企业 6 家","任职 4 家","风险信息 2 条"],
+    rows:[["性别","男"],["出生","1991 年"],["所在地","临川市"],["首次关联","2021 年"]],
+    related:[
+      {n:"临川零刻科技有限公司", r:"法定代表人 · 存续 · 注册资本 500 万"},
+      {n:"临川知微数据服务有限公司", r:"监事 · 2023 年已注销"},
+      {n:"栖霞区零刻自习室（个体工商户）", r:"经营者 · 存续"}
+    ],
+    note:"提示：此人名下企业涉及「数据处理和存储服务」共 3 家。",
+    ev:"E18"
+  },
+
+  rp2: {
+    d:"music.163.com", t:"陈汀", page:"list",
+    share:"网易云音乐",
+    t:"陈汀",
+    sub:"听过 1,204 首 · 创建歌单 3 个 · 最近活跃 5 月 24 日",
+    items:[
+      ["通宵", "42 首 · 最后更新 5 月 23 日"],
+      ["下雨天", "18 首"],
+      ["考研休息室", "27 首"],
+      ["最近播放 · 海底", "5 月 24 日 00:21"],
+      ["最近播放 · 漠河舞厅", "5 月 24 日 00:0"],
+      ["最近播放 · 晚安", "5 月 23 日 23:58"]
+    ],
+    note:"5 月 24 日 00:21 之后，这个账号再也没有播放记录。",
+    ev:"E19"
+  },
+
+  rp3: {
+    d:"linchuan.edu.cn", t:"临川大学", page:"site",
+    brand:"临川大学 LINCHUAN UNIVERSITY", nav:["首页","院系","招生","图书馆"],
+    slogan:"栖霞山下，一百零六年。",
+    stats:[["在校生","2.4 万"],["院系","21"],["建校","1918"]],
+    stores:[
+      {n:"社会学与人类学学院", a:"东区 3 号楼 · 陈汀所在院系", s:"在读 412"},
+      {n:"图书馆", a:"中心区 · 通宵自习室开放至 02:00", s:"24h 预约"},
+      {n:"南门", a:"栖霞路 8 号 · 便利店 24 小时", s:"出入口"}
+    ],
+    body:["校历：2024–2025 学年第二学期，期末考试周为 6 月 16 日至 27 日。"],
+    foot:"地址：临川市栖霞区学府路 1 号　·　电话 0576-8820xxxx"
+  },
+
+  rp4: {
+    d:"weibo.com", t:"陈屿", page:"weibo",
+    account:"陈屿", handle:"@屿不是岛", bio:"临川大学 24 级 · 在找我姐",
+    posts:[
+      {d:"6 月 5 日 22:11", like:"0", t:"今天有人加我微信，说看到我在找人，问我愿不愿意做「校园大使」。一天五百。我说我要先问个人。"},
+      {d:"5 月 28 日 01:03", like:"7", t:"睡不着。她拖鞋还在门口。"},
+      {d:"5 月 26 日 08:05", like:"156", t:"姐姐陈汀，22 岁，5 月 24 日后失联。最后一次出现在栖霞路 17 号。求转发。"}
+    ],
+    note:"该账号 6 月 5 日之后未再更新。",
+    ev:"E20"
+  },
+
+  rp5: {
+    d:"zerohour-study.com", t:"会员服务协议", page:"doc",
+    docTitle:"零点自习室　会员服务协议", docSub:"版本 v3.1　·　2024 年 3 月修订",
+    body:[
+      "第一条　本协议由临川零刻科技有限公司（下称「本店」）与会员共同订立。",
+      "第三条　会员应遵守本店作息管理，配合门禁与考勤系统的记录。",
+      "第七条　数据授权：会员同意本店在其经营场所内采集与学习行为相关的数据（包括但不限于到店时间、离店时间、座位使用、专注时长），并可将上述数据用于统计分析与合作方研究。",
+      "第七条补充：上述数据经脱敏处理后，所有权归本店所有。",
+      "第十一条　会员可提前七日书面申请退出。退出后，已产生的数据不予删除。"
+    ],
+    note:"签署页：勾选「我已阅读并同意」即可，无需单独签字。",
+    ev:"E21"
+  },
+
+  rp6: {
+    d:"zerohour-study.com/internal", t:"观察员岗级与考核办法（内部）", page:"doc",
+    docTitle:"观察员岗级与考核办法", docSub:"内部文件　·　请勿外传　·　v2.4",
+    body:[
+      "一、观察员由「样本」中择优转化，不对外招聘，不进入公开招聘流程。",
+      "二、转化标准：连续在店天数 ≥ 60 天，专注评分 ≥ 95，无投诉记录。",
+      "三、岗级：见习观察员 → 观察员 → 高级观察员。",
+      "四、考核指标为「在场率」与「异常上报数」，不含销售指标。",
+      "五、观察员不得与被观察者交谈，不得透露自身身份。",
+      "六、连续三个月未达标者，转回样本序列。"
+    ],
+    note:"文件末尾有一行手写批注：「B 区 07 那个，可以谈了。」",
+    ev:"E22"
+  },
+
+  rp7: {
+    d:"audit.zerohour.local", t:"样本详情 S-0447", page:"plain",
+    body:["编号：S-0447","卡号：0447","区域：B-07","连续在店：90 天","专注评分：96.4","转化状态：已转化",
+          "转化日期：2024-05-24","当前岗级：见习观察员","上级：周（工号 001）"],
+    note:"最近一次打卡：2024-05-24 00:13　·　此后无记录。",
+    ev:"E23"
+  }
+});
+
+STORY.keywords.forEach(k => { if(k.w === "零刻科技") k.syn = ["零刻"]; });
+STORY.keywords.forEach(k => { if(k.w === "判决") k.syn = ["裁判文书","劳动争议","法院"]; });
+
+STORY.keywords.push(
+  {w:"周慕之", syn:["创始人","老板"], ch:1, res:["rp1"]},
+  {w:"陈汀", syn:["汀汀","姐姐"], ch:2, res:["rp2","r2_6"]},
+  {w:"临川大学", syn:["学校","校园"], ch:2, res:["rp3"]},
+  {w:"陈屿", syn:["妹妹","屿不是岛"], ch:4, res:["rp4"]},
+  {w:"数据授权", syn:["协议","会员协议","第七条"], ch:5, res:["rp5"]},
+  {w:"观察员", syn:["岗级","考核","转化"], ch:6, res:["rp6"]},
+  {w:"0447", syn:["S-0447","样本编号"], ch:8, res:["rp7"]}
+);
+
+
+const SAVE_KEY = "zerohour_v4";
+let S = null;
+const $ = s => document.querySelector(s);
+const logEl = () => $("#log");
+
+/* ---------- 存档 ---------- */
+function fresh(){
+  return { nick:"", ch:0, pc:0, trust:2, ev:[], searched:[], flags:{}, queue:[],
+           waiting:null, hist:[], ended:false, ending:null };
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    d.queue = Array.isArray(d.queue) ? d.queue : [];
+    d.waiting = null;
+    return d;
+  }catch(e){ return null; }
+}
+
+/* ---------- 渲染基础 ---------- */
+function scroll(){ const l = logEl(); l.scrollTop = l.scrollHeight; }
+function setStatus(t, typing){
+  const el = $("#status"); if(el) el.textContent = t;
+  const dot = $("#dot"); if(dot){ dot.className = "pulse" + (typing ? " typing" : ""); }
+}
+function toast(t){
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 1500);
+}
+const TOTAL_CH = STORY.chapters.length;
+function initProg(){
+  const p = $("#prog");
+  p.innerHTML = "";
+  for(let i = 0; i < TOTAL_CH; i++) p.appendChild(document.createElement("i"));
+}
+function setChapter(n){
+  $("#chapno").textContent = String(Math.min(n, TOTAL_CH)).padStart(2,"0") + " / " + String(TOTAL_CH).padStart(2,"0");
+  const ps = $("#prog").children;
+  for(let i = 0; i < ps.length; i++) ps[i].className = (i < n) ? "on" : "";
+}
+
+function bubble(cls, text){
+  const d = document.createElement("div");
+  d.className = cls;
+  if(text !== undefined) d.textContent = text;
+  logEl().appendChild(d);
+  scroll();
+  return d;
+}
+function typing(){
+  const d = document.createElement("div");
+  d.className = "b cy typing";
+  d.appendChild(document.createElement("i"));
+  d.appendChild(document.createElement("i"));
+  d.appendChild(document.createElement("i"));
+  logEl().appendChild(d);
+  scroll();
+  setStatus("正在输入…", true);
+  return d;
+}
+function reveal(el, text){
+  el.className = "b cy";
+  el.innerHTML = "";
+  el.textContent = text;
+  scroll();
+  setStatus("在线", false);
+}
+function delayFor(text){
+  const n = String(text || "").length;
+  return Math.min(480 + n * 56, 1800) + Math.floor(Math.random() * 240);
+}
+
+function playMsg(text){
+  return new Promise(res => {
+    const el = typing();
+    setTimeout(() => {
+      reveal(el, text);
+      S.hist.push({ w:"cy", x:text });
+      save(); res();
+    }, delayFor(text));
+  });
+}
+function playSys(text){
+  return new Promise(res => {
+    setTimeout(() => {
+      bubble("sys", text);
+      S.hist.push({ w:"sys", x:text });
+      save(); res();
+    }, 420);
+  });
+}
+function playImg(id){
+  return new Promise(res => {
+    const el = typing();
+    setTimeout(() => {
+      el.className = "b cy img";
+      el.innerHTML = "";
+      const im = document.createElement("img");
+      im.className = "shot"; im.src = IMAGES[id] || "";
+      im.onclick = () => openShot(id);
+      el.appendChild(im);
+      scroll(); setStatus("在线", false);
+      S.hist.push({ w:"img", x:id });
+      save(); res();
+    }, 900);
+  });
+}
+
+/* ---------- 引导 ---------- */
+let nudgeTimer = null;
+
+function addEv(id){
+  if(!S.ev.includes(id)) S.ev.push(id);
+  save();
+  resumeIfReady();
+}
+
+/* ---------- 剧本 ---------- */
+let chain = Promise.resolve();
+function step(){ chain = chain.then(runStep).catch(e => console.error(e)); return chain; }
+
+async function runStep(){
+  while(true){
+    if(S.queue.length){
+      const n = S.queue.shift();
+      if(n.t === "msg") await playMsg(n.x);
+      else if(n.t === "ev") addEv(n.id);
+      continue;
+    }
+    const ch = STORY.chapters[S.ch];
+    if(!ch) return;
+    if(S.pc >= ch.script.length){
+      S.ch++; S.pc = 0;
+      if(S.ch >= STORY.chapters.length) return;
+      setChapter(Math.min(S.ch, TOTAL_CH));
+      save(); continue;
+    }
+    const n = ch.script[S.pc];
+    if(n.t === "msg"){ S.pc++; await playMsg(n.x); continue; }
+    if(n.t === "sys"){ S.pc++; await playSys(n.x); continue; }
+    if(n.t === "img"){ S.pc++; await playImg(n.id); continue; }
+    if(n.t === "ev"){ S.pc++; addEv(n.id); continue; }
+    if(n.t === "await"){
+      if(condMet(n)){ S.pc++; continue; }
+      S.waiting = n;
+      save();
+      if(n.nudge && !n._nudged){
+        clearTimeout(nudgeTimer);
+        nudgeTimer = setTimeout(() => {
+          if(S.waiting === n){
+            n._nudged = true;
+            S.queue.push({ t:"msg", x:n.nudge });
+            step();
+          }
+        }, 30000);
+      }
+      return;
+    }
+    if(n.t === "choice"){ showChoice(n); save(); return; }
+    if(n.t === "end"){ S.pc++; finish(); return; }
+    S.pc++;
+  }
+}
+
+function condMet(n){
+  return (n.any || []).some(c => c.startsWith("K:") ? S.searched.includes(c.slice(2)) : S.ev.includes(c));
+}
+function resumeIfReady(){
+  if(!S.waiting || !condMet(S.waiting)) return;
+  S.waiting = null;
+  S.pc++;
+  clearTimeout(nudgeTimer);
+  save();
+  step();
+}
+
+function showChoice(n){
+  const box = $("#choices");
+  box.innerHTML = "";
+  clearTimeout(nudgeTimer);
+  n.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.textContent = o.text;
+    b.onclick = () => pick(n, o);
+    box.appendChild(b);
+  });
+  scroll();
+}
+function pick(n, o){
+  $("#choices").innerHTML = "";
+  bubble("b me", o.text);
+  S.hist.push({ w:"me", x:o.text });
+  if(typeof o.trust === "number") S.trust += o.trust;
+  if(o.wrong){
+    save();
+    (o.reply || []).forEach(r => { if(r.t === "msg") S.queue.push({ t:"msg", x:r.x }); });
+    setTimeout(() => showChoice(n), 300);
+    step();
+    return;
+  }
+  S.pc++;
+  if(o.then) S.queue.push(...o.then);
+  save();
+  step();
+}
+
+/* ---------- 图片 ---------- */
+const SHOT_LABEL = {
+  a1:"朋友圈", a3:"闲鱼", a4:"停电通知", a5:"后台",
+  b1:"监控 00:13", b2:"门禁卡", b3:"办卡小票", b4:"隔间 B-07"
+};
+function openShot(id){
+  $("#sd").textContent = SHOT_LABEL[id] || "";
+  const b = $("#sb"); b.innerHTML = "";
+  const im = document.createElement("img");
+  im.className = "shot"; im.src = IMAGES[id] || "";
+  b.appendChild(im);
+  $("#sheet").classList.add("on");
+}
+
+/* ---------- 搜索 ---------- */
+function norm(s){ return String(s || "").toLowerCase().replace(/\s+/g, "").replace(/[，,。！!？?]/g, ""); }
+
+function doSearch(raw){
+  const q = String(raw || "").trim();
+  const nq = norm(q);
+  if(!nq) return;
+  if(q.split(/[\s,，]+/).filter(Boolean).length > 1){
+    miss("一次只能搜一个词。");
+    return;
+  }
+  let best = null, bestLen = 0;
+  for(const k of STORY.keywords){
+    if(k.ch > S.ch) continue;
+    if(k.need && !S.ev.includes(k.need)) continue;
+    const pool = [k.w, ...(k.syn || [])].map(norm);
+    for(const p of pool){
+      if(!p) continue;
+      if(nq.includes(p) || (p.length >= 2 && p.includes(nq))){
+        if(p.length > bestLen){ best = k; bestLen = p.length; }
+      }
+    }
+  }
+  const rec = best ? best.w : nq;
+  if(!S.searched.includes(rec)) S.searched.push(rec);
+  save(); renderHist();
+  if(!best){ miss("没有找到相关结果。换个更短的词试试。"); return; }
+  renderResults(best);
+  resumeIfReady();
+}
+
+function renderResults(k){
+  const out = $("#sout");
+  out.innerHTML = "";
+  k.res.forEach(id => {
+    const r = STORY.results[id];
+    if(!r) return;
+    const d = document.createElement("div");
+    d.className = "res";
+    const dv = document.createElement("div"); dv.className = "d"; dv.textContent = r.d;
+    const tv = document.createElement("div"); tv.className = "t"; tv.textContent = r.t;
+    const sv = document.createElement("div"); sv.className = "s"; sv.textContent = r.s || "";
+    d.appendChild(dv); d.appendChild(tv); d.appendChild(sv);
+    d.onclick = () => openResult(id);
+    out.appendChild(d);
+  });
+  out.scrollTop = 0;
+}
+function miss(t){
+  const out = $("#sout");
+  out.innerHTML = "";
+  const d = document.createElement("div");
+  d.className = "empty"; d.textContent = t;
+  out.appendChild(d);
+}
+function renderHist(){
+  const h = $("#hist"); h.innerHTML = "";
+  S.searched.slice(-8).forEach(w => {
+    const s = document.createElement("span"); s.textContent = w; h.appendChild(s);
+  });
+}
+
+function E(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function stars(n){ n = Math.max(0, Math.min(5, n)); return "★".repeat(n) + "☆".repeat(5 - n); }
+function imgNode(id){
+  const im = document.createElement("img");
+  im.className = "shot"; im.src = IMAGES[id] || "";
+  im.onclick = () => openShot(id);
+  return im;
+}
+
+function openResult(id){
+  const r = STORY.results[id];
+  if(!r) return;
+  $("#sd").textContent = r.d;
+  const b = $("#sb"); b.innerHTML = "";
+  const page = r.page || "plain";
+
+  if(page === "site"){
+    const head = E("div","pg-head");
+    head.appendChild(E("div","pg-logo", r.brand || "零点自习室"));
+    const nav = E("div","pg-nav");
+    (r.nav || []).forEach((x, i) => {
+      const link = r.navlinks && r.navlinks[x];
+      const s = E("span", i === 0 ? "on" : "", x);
+      if(link){ s.onclick = () => openResult(link); s.style.color = "var(--amber)"; }
+      nav.appendChild(s);
+    });
+    head.appendChild(nav);
+    b.appendChild(head);
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
+    if(r.slogan) b.appendChild(E("div","slogan", r.slogan));
+    if(r.stats){
+      const s = E("div","stats");
+      r.stats.forEach(x => { const i = E("div","stat-i"); i.appendChild(E("b","",x[1])); i.appendChild(E("span","",x[0])); s.appendChild(i); });
+      b.appendChild(s);
+    }
+    (r.stores || []).forEach(st => {
+      const d = E("div","store");
+      const l = E("div");
+      l.appendChild(E("div","n", st.n));
+      l.appendChild(E("div","a", st.a));
+      d.appendChild(l);
+      if(st.s) d.appendChild(E("div","tag", st.s));
+      b.appendChild(d);
+    });
+    (r.body || []).forEach(x => b.appendChild(E("p","",x)));
+    if(r.foot) b.appendChild(E("div","foot", r.foot));
+  }
+
+  else if(page === "review"){
+    b.appendChild(E("h2","", r.t));
+    if(r.rating){
+      const rt = E("div","rate");
+      rt.appendChild(E("div","big", String(r.rating.score)));
+      const mid = E("div","bars");
+      mid.appendChild(E("div","stars", stars(Math.round(r.rating.score))));
+      (r.rating.dist || []).forEach((p, i) => {
+        const row = E("div","bar-row");
+        row.appendChild(E("span","", (5 - i) + "星"));
+        const tr = E("div","bar-track");
+        const fl = E("div","bar-fill"); fl.style.width = p + "%";
+        tr.appendChild(fl); row.appendChild(tr);
+        row.appendChild(E("span","", p + "%"));
+        mid.appendChild(row);
+      });
+      rt.appendChild(mid);
+      b.appendChild(rt);
+      b.appendChild(E("div","foot", (r.rating.count || 0) + " 条评价 · 人均 299 元 · 栖霞区"));
+    }
+    if(r.tags){
+      const tg = E("div","tags");
+      r.tags.forEach(t => tg.appendChild(E("span","tag", t)));
+      b.appendChild(tg);
+    }
+    (r.reviews || []).forEach(rv => {
+      const d = E("div","rv" + (rv.top ? " rv-top" : ""));
+      const hd = E("div","rv-h");
+      hd.appendChild(E("div","rv-av", (rv.u || "匿").charAt(0)));
+      hd.appendChild(E("div","rv-n", rv.u));
+      if(rv.top) hd.appendChild(E("span","badge","最有用"));
+      hd.appendChild(E("div","rv-d", (rv.d || "") + " · " + stars(rv.s)));
+      d.appendChild(hd);
+      d.appendChild(E("div","rv-t", rv.t));
+      b.appendChild(d);
+    });
+  }
+
+else if(page === "forum"){
+    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.forum || "论坛"));
+    b.appendChild(E("h2","", r.t));
+    b.appendChild(E("div","foot", (r.author ? "楼主：" + r.author : "") + (r.time ? "　·　" + r.time : "") + (r.count ? "　·　" + r.count + " 回复" : "")));
+    b.appendChild(E("div","", ""));
+    (r.floors || []).forEach((f, i) => {
+      const d = E("div","fl");
+      const hd = E("div","fl-h");
+      hd.appendChild(E("div","rv-av", (f.u || "匿").charAt(0)));
+      hd.appendChild(E("div","fl-u", f.u));
+      if(f.lv) hd.appendChild(E("div","fl-lv", f.lv));
+      hd.appendChild(E("div","fl-t", f.t));
+      d.appendChild(hd);
+      d.appendChild(E("div","fl-c", f.c));
+      b.appendChild(d);
+    });
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "weibo"){
+    const acc = E("div","acc");
+    acc.appendChild(E("div","ic", (r.account || "微").charAt(0)));
+    const m = E("div");
+    m.appendChild(E("div","nm", r.handle || r.account || ""));
+    m.appendChild(E("div","dt", r.bio || ""));
+    acc.appendChild(m);
+    b.appendChild(acc);
+    (r.posts || []).forEach(p => {
+      const d = E("div","wb");
+      d.appendChild(E("div","wb-av", (p.u || r.account || "微").charAt(0)));
+      const bb = E("div","wb-b");
+      bb.appendChild(E("div","wb-n", p.u || r.account || ""));
+      bb.appendChild(E("div","wb-t", p.t));
+      bb.appendChild(E("div","wb-m", (p.d || "") + (p.like ? "　·　赞 " + p.like : "")));
+      d.appendChild(bb);
+      b.appendChild(d);
+    });
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "zhihu"){
+    b.appendChild(E("div","zh-q", r.q || r.t));
+    b.appendChild(E("div","zh-m", r.qmeta || ""));
+    (r.answers || []).forEach(a => {
+      const d = E("div","zh-a");
+      const hd = E("div","zh-h");
+      hd.appendChild(E("div","rv-av", (a.u || "匿").charAt(0)));
+      hd.appendChild(E("div","rv-n", a.u));
+      if(a.badge) hd.appendChild(E("span","badge", a.badge));
+      hd.appendChild(E("div","zh-up", "赞同 " + (a.up || "0")));
+      d.appendChild(hd);
+      (a.ps || [a.t]).forEach(x => d.appendChild(E("p","", x)));
+      b.appendChild(d);
+    });
+  }
+
+  else if(page === "doc"){
+    b.appendChild(E("div","doc-h", r.docTitle || r.t));
+    b.appendChild(E("div","doc-sub", r.docSub || ""));
+    const doc = E("div","doc");
+    (r.body || []).forEach(x => doc.appendChild(E("p","", x)));
+    b.appendChild(doc);
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "cloud"){
+    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.share || "分享"));
+    b.appendChild(E("h2","", r.t));
+    (r.files || []).forEach(f => {
+      const d = E("div","cl-file");
+      d.appendChild(E("div","ic", f[2] || "文件"));
+      d.appendChild(E("div","", f[0]));
+      d.appendChild(E("div","sz", f[1]));
+      b.appendChild(d);
+    });
+    if(r.body) r.body.forEach(x => b.appendChild(E("p","", x)));
+    if(r.foot) b.appendChild(E("div","foot", r.foot));
+  }
+
+  else if(page === "news"){
+    const p = E("div","nw-paper");
+    p.appendChild(E("b","", r.paper || "临川晚报"));
+    p.appendChild(E("span","", r.date || ""));
+    b.appendChild(p);
+    b.appendChild(E("div","nw-t", r.t));
+    b.appendChild(E("div","nw-m", r.meta || ""));
+    const nw = E("div","nw");
+    (r.body || []).forEach(x => nw.appendChild(E("p","", x)));
+    b.appendChild(nw);
+    if(r.foot) b.appendChild(E("div","foot2", r.foot));
+  }
+
+else if(page === "profile"){
+    const head = E("div","pf");
+    head.appendChild(E("div","pf-av", (r.name || "?").charAt(0)));
+    const m = E("div");
+    m.appendChild(E("div","pf-n", r.name));
+    m.appendChild(E("div","pf-r", r.role || ""));
+    head.appendChild(m);
+    b.appendChild(head);
+    if(r.tags){
+      const tg = E("div","pf-tags");
+      r.tags.forEach(t => tg.appendChild(E("span","tag", t)));
+      b.appendChild(tg);
+    }
+    if(r.rows){
+      const meta = E("div","meta2");
+      r.rows.forEach(([k,v]) => {
+        const row = E("div","row");
+        row.appendChild(E("div","k", k));
+        row.appendChild(E("div","v", v));
+        meta.appendChild(row);
+      });
+      b.appendChild(meta);
+    }
+    if(r.related){
+      b.appendChild(E("div","sec","关联企业"));
+      r.related.forEach(x => {
+        const d = E("div","rel");
+        const l = E("div");
+        l.appendChild(E("div","n", x.n));
+        l.appendChild(E("div","r", x.r));
+        d.appendChild(l);
+        b.appendChild(d);
+      });
+    }
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "list"){
+    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.share || ""));
+    b.appendChild(E("h2","", r.t));
+    if(r.sub) b.appendChild(E("div","foot", r.sub));
+    (r.items || []).forEach(it => {
+      const d = E("div","lrow");
+      d.appendChild(E("div","n", it[0]));
+      d.appendChild(E("div","m", it[1] || ""));
+      b.appendChild(d);
+    });
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "article"){
+    const acc = E("div","acc");
+    acc.appendChild(E("div","ic", (r.account || "公").charAt(0)));
+    const m = E("div");
+    m.appendChild(E("div","nm", r.account || ""));
+    m.appendChild(E("div","dt", r.date || ""));
+    acc.appendChild(m);
+    b.appendChild(acc);
+    b.appendChild(E("div","art-t", r.t));
+    if(r.meta) b.appendChild(E("div","art-m", r.meta));
+    const art = E("div","art");
+    (r.body || []).forEach(p => {
+      if(p.charAt(0) === ">") art.appendChild(E("div","q", p.slice(1).trim()));
+      else art.appendChild(E("p","", p));
+    });
+    b.appendChild(art);
+    if(r.foot) b.appendChild(E("div","foot2", r.foot));
+  }
+
+  else if(page === "job"){
+    b.appendChild(E("h2","", r.t));
+    const meta = E("div","meta2");
+    (r.meta || []).forEach(([k, v]) => {
+      const row = E("div","row");
+      row.appendChild(E("div","k", k));
+      row.appendChild(E("div","v", v));
+      meta.appendChild(row);
+    });
+    b.appendChild(meta);
+    (r.sections || []).forEach(sec => {
+      b.appendChild(E("div","sec", sec.h));
+      (sec.items || []).forEach(x => b.appendChild(E("div","li", x)));
+    });
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else if(page === "market"){
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
+    if(r.price){
+      const p = E("div","price", "¥" + r.price);
+      p.appendChild(E("small","", r.ship || ""));
+      b.appendChild(p);
+    }
+    b.appendChild(E("div","slogan", r.t));
+    (r.body || []).forEach(x => b.appendChild(E("p","",x)));
+    if(r.seller){
+      const s = E("div","store");
+      const l = E("div");
+      l.appendChild(E("div","n", r.seller));
+      l.appendChild(E("div","a", r.sellerinfo || ""));
+      s.appendChild(l);
+      b.appendChild(s);
+    }
+    if(r.foot) b.appendChild(E("div","foot", r.foot));
+  }
+
+  else if(page === "code"){
+    b.appendChild(E("h2","", r.t));
+    (r.files || []).forEach(f => {
+      const row = E("div","filerow");
+      row.appendChild(E("span","", f[0]));
+      row.appendChild(E("span","sz", f[1]));
+      b.appendChild(row);
+    });
+    if(r.code){
+      const pre = E("pre","code");
+      pre.textContent = r.code;
+      b.appendChild(pre);
+    }
+    (r.body || []).forEach(x => b.appendChild(E("p","",x)));
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  else {
+    b.appendChild(E("h2","", r.t));
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
+    (r.body || []).forEach(x => b.appendChild(E("p","",x)));
+    if(r.table === "rec") b.insertAdjacentHTML("beforeend", tableRec());
+    if(r.table === "sys") b.insertAdjacentHTML("beforeend", tableSys());
+    if(r.note) b.appendChild(E("div","note", r.note));
+  }
+
+  $("#sheet").classList.add("on");
+  if(r.ev) addEv(r.ev);
+}
+
+function tableRec(){
+  let h = '<table class="rec"><tr><th>日期</th><th>进门</th><th>出门</th><th>备注</th></tr>';
+  const rows = [
+    ["05/05 周一","22:03","00:13",""],["05/06 周二","21:58","00:13",""],
+    ["05/07 周三","22:11","00:13","异常签退"],["05/08 周四","22:00","00:13",""],
+    ["05/09 周五","21:47","00:13",""],["05/10 周六","23:58","00:13","⚠ 当日全店停电"],
+    ["05/11 周日","22:06","00:13",""],["…","…","…","共 90 次，全勤"]
+  ];
+  rows.forEach(r => {
+    const hl = r[0].startsWith("05/10") ? ' class="hl"' : "";
+    h += "<tr" + hl + "><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>";
+  });
+  return h + "</table>";
+}
+function tableSys(){
+  return '<table class="rec"><tr><th>编号</th><th>区域</th><th>天数</th><th>评分</th><th>状态</th></tr>'
+    + '<tr><td>S-0445</td><td>B-02</td><td>214</td><td>98.2</td><td>已注销</td></tr>'
+    + '<tr><td>S-0446</td><td>B-05</td><td>209</td><td>97.9</td><td>已注销</td></tr>'
+    + '<tr class="hl"><td>S-0447</td><td>B-07</td><td>90</td><td>96.4</td><td>已转化</td></tr>'
+    + '<tr><td>S-0451</td><td>—</td><td>—</td><td>—</td><td>待接触</td></tr></table>';
+}
+
+/* ---------- 结局 ---------- */
+function finish(){
+  S.ended = true;
+  S.ending = (S.ev.length >= 15 && S.trust >= 3) ? "A" : "B";
+  save();
+  renderEnding();
+}
+
+function renderEnding(){
+  const el = $("#ending");
+  el.classList.add("on");
+  el.innerHTML = "";
+  const h = document.createElement("h2");
+  const ps = [];
+  if(S.ending === "A"){
+    h.textContent = "曝 光";
+    ps.push("你把材料整理成一个压缩包，陈屿交给了本地媒体。");
+    ps.push("三号店关了三天。重新开门时，门玻璃上贴着「系统升级」。");
+    ps.push("知微智能发了一则声明，说合作已经终止。");
+    ps.push("警方重新立案。没有找到人。");
+    ps.push("最后一条消息是陈屿发的。");
+    ps.push("「他们关店了。可我姐还是没回来。」");
+    ps.push("「你说，一个人变成一段数据，还算失踪吗。」");
+  }else{
+    h.textContent = "沉 默";
+    ps.push("陈屿不再回消息。");
+    ps.push("三天后，她的账号发了一条动态：今日专注 100%。");
+    ps.push("时间是 00:13。");
+    ps.push("之后每天 00:13，都有一条。");
+    ps.push("你还在搜。所有关键词都返回「没有找到相关结果」。");
+  }
+  el.appendChild(h);
+  ps.forEach((t, i) => {
+    const p = document.createElement("p");
+    p.textContent = t;
+    p.style.animationDelay = (0.3 + i * 0.45) + "s";
+    el.appendChild(p);
+  });
+
+  const st = document.createElement("div");
+  st.className = "stat";
+  st.textContent = "找到 " + S.ev.length + " 件东西 · 搜索了 " + S.searched.length + " 个词";
+  el.appendChild(st);
+
+  const acts = document.createElement("div");
+  acts.className = "acts";
+  const again = document.createElement("button");
+  again.textContent = "重开一局";
+  again.onclick = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
+  const acc = document.createElement("button");
+  acc.className = "accept";
+  acc.textContent = "接受这份邀请";
+  acc.onclick = () => showAccept();
+  acts.appendChild(again); acts.appendChild(acc);
+  el.appendChild(acts);
+}
+
+function showAccept(){
+  const el = $("#ending");
+  el.innerHTML = "";
+  const h = document.createElement("h2"); h.textContent = "登记";
+  el.appendChild(h);
+  const p = document.createElement("p");
+  p.textContent = "填写下面三项。我们只用于匹配，不做他用。";
+  el.appendChild(p);
+
+  const mk = ph => { const i = document.createElement("input"); i.placeholder = ph; el.appendChild(i); return i; };
+  mk("姓名");
+  const age = mk("年龄"); age.type = "number";
+  const hrs = mk("每天能专注几小时"); hrs.type = "number";
+
+  const go = document.createElement("button");
+  go.textContent = "提交";
+  go.style.cssText = "background:linear-gradient(180deg,#e7b270,#cb8e47);border:0;color:#1d1509;font-weight:600;padding:15px;border-radius:14px;font-size:15px;margin-top:10px";
+  go.onclick = () => {
+    const now = new Date();
+    const id = String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+    el.innerHTML = ""; el.style.background = "#000";
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "margin:auto;text-align:center;line-height:2.3";
+    const a = document.createElement("p"); a.style.cssText = "color:#6b7280;font-size:13px"; a.textContent = "登记完成。";
+    const b = document.createElement("p"); b.style.cssText = "color:#4b5158;font-size:13px"; b.textContent = "样本编号 S-" + id + " 已录入。";
+    const c = document.createElement("p"); c.style.cssText = "color:#2b2f36;font-size:12px;margin-top:48px";
+    c.textContent = now.toLocaleString("zh-CN");
+    wrap.appendChild(a); wrap.appendChild(b); wrap.appendChild(c);
+    el.appendChild(wrap);
+  };
+  el.appendChild(go);
+}
+
+/* ---------- 导航与输入 ---------- */
+let TAB = "chat";
+function goTab(v){
+  TAB = v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(x => x.classList.remove("on"));
+  $("#v-" + v).classList.add("on");
+}
+document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
+$("#back").onclick = () => $("#sheet").classList.remove("on");
+
+function submit(v){
+  const q = String(v || "").trim();
+  if(!q) return;
+  doSearch(q);
+  goTab("search");
+  $("#cin").value = "";
+}
+$("#csend").onclick = () => submit($("#cin").value);
+$("#cin").addEventListener("keydown", e => { if(e.key === "Enter"){ submit($("#cin").value); $("#cin").blur(); } });
+$("#go").onclick = () => { const v = $("#q").value; doSearch(v); $("#q").blur(); if(v.trim()) $("#q").value = ""; };
+$("#q").addEventListener("keydown", e => {
+  if(e.key === "Enter"){ const v = $("#q").value; doSearch(v); $("#q").blur(); if(v.trim()) $("#q").value = ""; }
+});
+
+/* ---------- 启动 ---------- */
+function boot(){
+  const saved = load();
+  if(!saved){
+    $("#start").onclick = () => {
+      S = fresh();
+      S.nick = $("#nick").value.trim() || "阿寻";
+      $("#boot").style.display = "none";
+      S.hist.push({ w:"sys", x:"6 月 2 日 · 23:07" });
+      S.hist.push({ w:"sys", x:"你收到一条陌生人的消息" });
+      bubble("sys", "6 月 2 日 · 23:07");
+      bubble("sys", "你收到一条陌生人的消息");
+      save(); step();
+    };
+    return;
+  }
+  S = saved;
+  $("#boot").style.display = "none";
+  setChapter(Math.min(S.ch, TOTAL_CH));
+  (S.hist || []).forEach(h => {
+    if(h.w === "img"){
+      const d = bubble("b cy img");
+      const im = document.createElement("img");
+      im.className = "shot"; im.src = IMAGES[h.x] || "";
+      im.onclick = () => openShot(h.x);
+      d.appendChild(im);
+    }else if(h.w === "sys") bubble("sys", h.x);
+    else if(h.w === "me") bubble("b me", h.x);
+    else bubble("b cy", h.x);
+  });
+  renderHist();
+  if(S.ended){ renderEnding(); return; }
+  step();
+}
+
+window.__zhState = () => ({ ch:S.ch, pc:S.pc, waiting: !!S.waiting, waitFor: S.waiting && S.waiting.any,
+  searched:S.searched.slice(), ev:S.ev.slice(), choices: $("#choices").children.length, ended: S.ended });
+window.__zhState = () => ({ ch:S.ch, pc:S.pc, waiting: !!S.waiting, waitFor: S.waiting && S.waiting.any, searched:S.searched.slice(), ev:S.ev.slice(), choices: $("#choices").children.length, ended: S.ended });
+boot();
+</script>
+</body>
+</html>
