@@ -123,6 +123,19 @@ main{flex:1;position:relative;overflow:hidden}
   color:#7d8797;font-size:16px;transition:.18s}
 .sbox button:active{background:#232b37;color:var(--amber)}
 .hist{display:flex;flex-wrap:wrap;gap:7px;padding:14px 18px 0;min-height:6px}
+.browser-section{padding:15px 18px 4px}
+.browser-section .bs-title{font-size:10px;color:var(--dim2);letter-spacing:1.4px;margin-bottom:8px}
+.browser-list{display:flex;flex-direction:column;gap:7px}
+.browser-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018);cursor:pointer;min-width:0}
+.browser-item:active{background:#171d24}
+.browser-item .bi-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#1b222b;color:#9db4c9;flex:none;font-size:12px}
+.browser-item .bi-copy{min-width:0;flex:1}
+.browser-item b{display:block;font-size:12px;font-weight:500;color:#c7d0dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser-item small{display:block;font-size:10px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser-empty{font-size:11px;color:var(--dim2);padding:6px 2px 10px}
+#sheet .bar{gap:10px}
+#bookmark{margin-left:auto;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;background:#151b22;color:#aeb8c5;font-size:12px;white-space:nowrap}
+#bookmark.saved{color:var(--amber);border-color:rgba(224,164,88,.35)}
 .hist span{font-size:11px;color:var(--dim2);border:1px solid var(--line);
   padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.015)}
 .sout{flex:1;overflow-y:auto;padding:14px 16px 34px}
@@ -1414,24 +1427,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
     </section>
 
     <section class="view" id="v-search">
-      <div class="hero"><div class="logo">检索</div><div class="sub">一次一个关键词</div></div>
+      <div class="hero"><div class="logo">浏览器</div><div class="sub">公开网页 · 论坛 · 个人主页 · 站内检索</div></div>
       <div class="sbox">
         <input id="q" placeholder="输入关键词" autocomplete="off" autocapitalize="off">
         <button id="go">→</button>
       </div>
       <div class="hist" id="hist"></div>
+      <div class="browser-section"><div class="bs-title">最近访问</div><div class="browser-list" id="visited"><div class="browser-empty">打开网页后，这里会留下浏览记录</div></div></div>
+      <div class="browser-section"><div class="bs-title">我的收藏</div><div class="browser-list" id="bookmarks"><div class="browser-empty">收藏的网页会保存在这里</div></div></div>
       <div class="sout" id="sout"></div>
     </section>
 
     <div id="sheet">
-      <div class="bar"><button id="back">关闭</button><span id="sd"></span></div>
+      <div class="bar"><button id="back">‹ 返回</button><span id="sd"></span><button id="bookmark" type="button">☆ 收藏</button></div>
       <div class="body" id="sb"></div>
     </div>
   </main>
 
   <nav>
     <button data-v="chat" class="on">会话</button>
-    <button data-v="search">搜索</button>
+    <button data-v="search">浏览器</button>
   </nav>
 </div>
 
@@ -2338,7 +2353,7 @@ const logEl = () => $("#log");
 
 /* ---------- 存档 ---------- */
 function fresh(){
-  return { nick:"", ch:0, pc:0, trust:2, ev:[], searched:[], flags:{}, queue:[],
+  return { nick:"", ch:0, pc:0, trust:2, ev:[], searched:[], visited:[], bookmarks:[], flags:{}, queue:[],
            waiting:null, hist:[], ended:false, ending:null };
 }
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
@@ -2348,6 +2363,8 @@ function load(){
     if(!raw) return null;
     const d = JSON.parse(raw);
     d.queue = Array.isArray(d.queue) ? d.queue : [];
+    d.visited = Array.isArray(d.visited) ? d.visited : [];
+    d.bookmarks = Array.isArray(d.bookmarks) ? d.bookmarks : [];
     d.waiting = d.waiting || null;
     return d;
   }catch(e){ return null; }
@@ -2618,7 +2635,7 @@ function doSearch(raw){
   }
   const rec = best ? best.w : nq;
   if(!S.searched.includes(rec)) S.searched.push(rec);
-  save(); renderHist();
+  save(); renderHist(); renderBrowserLists(); renderBrowserLists();
   if(!best){ miss("没有找到相关结果。换个更短的词试试。"); return; }
   renderResults(best);
   resumeIfReady();
@@ -2654,6 +2671,39 @@ function renderHist(){
     const s = document.createElement("span"); s.textContent = w; h.appendChild(s);
   });
 }
+function renderBrowserLists(){
+  if(!S) return;
+  const draw = (selector, ids, empty) => {
+    const root = $(selector); if(!root) return;
+    root.innerHTML = "";
+    if(!ids.length){ root.appendChild(E("div","browser-empty",empty)); return; }
+    ids.forEach(id => {
+      const r = STORY.results[id]; if(!r) return;
+      const item = E("div","browser-item");
+      item.appendChild(E("div","bi-icon","↗"));
+      const copy = E("div","bi-copy");
+      copy.appendChild(E("b","",r.t || r.d));
+      copy.appendChild(E("small","",r.d || "未知来源"));
+      item.appendChild(copy);
+      item.onclick = () => openResult(id);
+      root.appendChild(item);
+    });
+  };
+  draw("#visited", S.visited || [], "打开网页后，这里会留下浏览记录");
+  draw("#bookmarks", S.bookmarks || [], "收藏的网页会保存在这里");
+}
+function toggleBookmark(){
+  const id = CURRENT_PAGE;
+  if(!id || !STORY.results[id]) return;
+  S.bookmarks = Array.isArray(S.bookmarks) ? S.bookmarks : [];
+  const i = S.bookmarks.indexOf(id);
+  if(i >= 0) S.bookmarks.splice(i,1); else S.bookmarks.unshift(id);
+  S.bookmarks = S.bookmarks.slice(0,30);
+  save(); renderBrowserLists();
+  $("#bookmark").classList.toggle("saved", S.bookmarks.includes(id));
+  $("#bookmark").textContent = S.bookmarks.includes(id) ? "★ 已收藏" : "☆ 收藏";
+  toast(i >= 0 ? "已取消收藏" : "已加入收藏");
+}
 
 function E(tag, cls, text){
   const e = document.createElement(tag);
@@ -2669,9 +2719,16 @@ function imgNode(id){
   return im;
 }
 
+let CURRENT_PAGE = null;
 function openResult(id){
+  CURRENT_PAGE = id;
   const r = STORY.results[id];
   if(!r) return;
+  S.visited = Array.isArray(S.visited) ? S.visited : [];
+  S.visited = [id, ...S.visited.filter(x => x !== id)].slice(0,12);
+  save(); renderBrowserLists();
+  $("#bookmark").classList.toggle("saved", S.bookmarks.includes(id));
+  $("#bookmark").textContent = S.bookmarks.includes(id) ? "★ 已收藏" : "☆ 收藏";
   $("#sd").textContent = r.d;
   const b = $("#sb"); b.innerHTML = "";
   const page = r.page || "plain";
@@ -3157,6 +3214,7 @@ function goTab(v){
 }
 document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
 $("#back").onclick = () => $("#sheet").classList.remove("on");
+$("#bookmark").onclick = toggleBookmark;
 
 function submit(v){submitAnswer(v);}
 $("#csend").onclick=()=>submit($("#cin").value);
@@ -3183,6 +3241,8 @@ function boot(){
     return;
   }
   S = saved;
+  S.visited = Array.isArray(S.visited) ? S.visited : [];
+  S.bookmarks = Array.isArray(S.bookmarks) ? S.bookmarks : [];
   $("#boot").style.display = "none";
   setChapter(Math.min(S.ch, TOTAL_CH));
   (S.hist || []).forEach(h => {
