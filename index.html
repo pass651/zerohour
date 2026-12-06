@@ -206,6 +206,7 @@ table.rec tr.hl td{color:#d98279;background:rgba(120,40,40,.14)}
 .fl-lv{font-size:9px;color:#6b7482;border:1px solid var(--line);padding:1px 6px;border-radius:4px}
 .fl-t{font-size:10px;color:#4d545f;margin-left:auto}
 .fl-c{font-size:13.5px;line-height:1.85;color:#c2c8d2}
+.fl-user{border:0;background:none;padding:0;color:#a9c8e6;font:inherit;text-decoration:underline;text-decoration-color:rgba(169,200,230,.25);text-underline-offset:3px;cursor:pointer}.fl-user:active{color:var(--amber)}
 /* ── 微博 ── */
 .wb{display:flex;gap:11px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .wb-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -2831,12 +2832,15 @@ else if(page === "forum"){
     b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.forum || "论坛"));
     b.appendChild(E("h2","", r.t));
     b.appendChild(E("div","foot", (r.author ? "楼主：" + r.author : "") + (r.time ? "　·　" + r.time : "") + (r.count ? "　·　" + r.count + " 回复" : "")));
-    b.appendChild(E("div","", ""));
+    b.appendChild(E("div","note","点击楼层用户名，可以查看用户资料与发帖记录。论坛部分用户已注销或隐藏了主页。"));
     (r.floors || []).forEach((f, i) => {
       const d = E("div","fl");
       const hd = E("div","fl-h");
       hd.appendChild(E("div","rv-av", (f.u || "匿").charAt(0)));
-      hd.appendChild(E("div","fl-u", f.u));
+      const user = E("button","fl-user",f.u || "匿名用户");
+      user.type = "button";
+      user.onclick = () => openForumUser(f.u || "匿名用户", id);
+      hd.appendChild(user);
       if(f.lv) hd.appendChild(E("div","fl-lv", f.lv));
       hd.appendChild(E("div","fl-t", f.t));
       d.appendChild(hd);
@@ -2844,6 +2848,7 @@ else if(page === "forum"){
       if(f.img && IMAGES[f.img]) d.appendChild(imgNode(f.img));
       b.appendChild(d);
     });
+    b.appendChild(E("div","foot","当前显示 "+(r.floors||[]).length+" 条可见楼层 · 共 "+(r.count||((r.floors||[]).length))+" 条回复"));
     if(r.note) b.appendChild(E("div","note", r.note));
   }
 
@@ -3061,6 +3066,27 @@ else if(page === "profile"){
   if(r.ev) addEv(r.ev);
 }
 
+function openForumUser(name, backId){
+  const known = {
+    "小满不是满": {role:"临川大学学生 · 贴吧用户",joined:"2022-09",posts:"38",last:"5 月 26 日",bio:"偶尔发校园生活，最近几天一直在找室友。",threads:["r4b"]},
+    "路过的猫": {role:"临川大学吧 · 3 级用户",joined:"2021-11",posts:"126",last:"5 月 26 日",bio:"常浏览校园周边与失物招领。",threads:["r4b"]},
+    "阿吉": {role:"临川本地用户",joined:"2020-06",posts:"74",last:"5 月 26 日",bio:"发过自习室、租房和二手交易相关内容。",threads:["r4b"]},
+    "匿名用户": {role:"该账号资料不可公开",joined:"—",posts:"—",last:"—",bio:"该用户已注销或隐藏了个人资料。",threads:[]}
+  };
+  const p = known[name];
+  if(!p){ toast("该用户的主页暂时无法访问"); return; }
+  const uid = "forum_user_" + Object.keys(known).indexOf(name);
+  STORY.results[uid] = {
+    d:"tieba.baidu.com", url:"https://tieba.baidu.com/home/main/"+encodeURIComponent(name),
+    t:name+"的个人主页", page:"profile", name, role:p.role,
+    rows:[["注册时间",p.joined],["发帖数量",p.posts],["最近活动",p.last],["个人简介",p.bio]],
+    tags:["贴吧用户", "个人资料"],
+    relatedTitle:"近期参与的帖子",
+    related:p.threads.map(x=>({n:STORY.results[x].t,r:"参与回复 · 点击浏览"})),
+    note:"个人主页信息来自公开资料缓存。部分内容可能因用户隐私设置而不可见。"
+  };
+  openResult(uid);
+}
 function pageUrl(id, r){
   if(r.url) return r.url;
   const host = String(r.d || "unknown.local").replace(/^https?:\/\//,"");
