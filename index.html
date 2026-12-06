@@ -1387,6 +1387,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+/* Investigation dossier */
+.dossier-hero{padding:25px 22px 14px}
+.dossier-summary{display:flex;gap:9px;padding:0 17px 15px}
+.dossier-stat{flex:1;min-width:0;padding:12px 8px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);text-align:center}
+.dossier-stat b{display:block;color:var(--amber);font-size:22px;font-weight:600;line-height:1.3}
+.dossier-stat span{display:block;color:var(--dim2);font-size:10px;letter-spacing:.08em}
+.dossier-list{flex:1;overflow-y:auto;padding:0 17px 30px}
+.dossier-group{font-size:10px;letter-spacing:.16em;color:#87968b;padding:15px 2px 8px}
+.dossier-card{padding:14px 14px 13px;margin-bottom:9px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(32,46,42,.72),rgba(17,25,25,.92))}
+.dossier-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dossier-id{font-size:10px;color:var(--amber);letter-spacing:.12em}
+.dossier-state{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:99px;color:#9eb5a2;border:1px solid rgba(158,181,162,.22)}
+.dossier-title{font-size:14px;color:#dce3d9;margin-bottom:5px}
+.dossier-desc{font-size:12px;line-height:1.75;color:#9da99f}
+.dossier-empty{padding:28px 15px;text-align:center;color:var(--dim2);font-size:13px;line-height:1.9;border:1px dashed var(--line2);border-radius:14px}
+.dossier-link{margin-top:9px;color:#c99a63;font-size:11px}
+.dossier-insight{padding:13px 14px;margin:0 0 12px;border-left:2px solid var(--amber);background:rgba(201,154,99,.06);border-radius:0 10px 10px 0}
+.dossier-insight b{display:block;color:#d9c09e;font-size:12px;margin-bottom:4px}
+.dossier-insight p{font-size:11.5px;line-height:1.7;color:#9da99f}
 </style>
 </head>
 <body>
@@ -1423,6 +1443,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
       <div class="sout" id="sout"></div>
     </section>
 
+    <section class="view" id="v-dossier">
+      <div class="hero dossier-hero">
+        <div class="logo">调查档案</div>
+        <div class="sub">CASE FILE / 0447</div>
+      </div>
+      <div class="dossier-summary" id="dossier-summary"></div>
+      <div class="dossier-list" id="dossier-list"></div>
+    </section>
+
     <div id="sheet">
       <div class="bar"><button id="back">关闭</button><span id="sd"></span></div>
       <div class="body" id="sb"></div>
@@ -1432,6 +1461,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
   <nav>
     <button data-v="chat" class="on">会话</button>
     <button data-v="search">搜索</button>
+    <button data-v="dossier">档案</button>
   </nav>
 </div>
 
@@ -2655,6 +2685,44 @@ function renderHist(){
   });
 }
 
+function renderDossier(){
+  const list=$("#dossier-list"), summary=$("#dossier-summary");
+  if(!list||!summary||!S)return;
+  const ids=["A1","E1","E2","E3","E4","E5","E6","E7","E8","E9","E10"];
+  const found=ids.filter(id=>S.ev.includes(id)&&STORY.evidence[id]);
+  summary.innerHTML="";
+  [[""+found.length,"已收集证据"],[""+S.searched.length,"检索关键词"],["0447","核心样本"]].forEach(x=>{
+    const d=E("div","dossier-stat");d.appendChild(E("b","",x[0]));d.appendChild(E("span","",x[1]));summary.appendChild(d);
+  });
+  list.innerHTML="";
+  if(!found.length){
+    list.appendChild(E("div","dossier-empty","档案目前是空的。\n在「搜索」中查找线索，并打开结果阅读原文。\n被确认的证据会自动归档到这里。"));
+    return;
+  }
+  const addInsight=(title,body)=>{
+    const d=E("div","dossier-insight");d.appendChild(E("b","",title));d.appendChild(E("p","",body));list.appendChild(d);
+  };
+  if(["E4","E5","E6"].every(id=>found.includes(id))){
+    addInsight("交叉验证 · 5 月 10 日","专注榜记录陈汀仍在榜单；停电通知称门禁与打卡系统离线；同日定位却显示她在大学图书馆。三条记录无法同时支持「她当晚进入自习室」这一说法。");
+  }else if(found.some(id=>["E4","E5","E6"].includes(id))){
+    addInsight("待补全 · 5 月 10 日","这组线索需要互相印证。继续寻找专注榜、停电通知和同日定位，再判断打卡记录是否可信。");
+  }
+  const groups=[["失踪前的日常",["A1","E1","E2","E3"]],["异常与内部人员",["E4","E5","E6","E7","E8","E9"]],["样本与后台",["E10"]]];
+  groups.forEach(([label,group])=>{
+    const subset=group.filter(id=>found.includes(id));if(!subset.length)return;
+    list.appendChild(E("div","dossier-group",label+"  /  "+subset.length));
+    subset.forEach(id=>{
+      const ev=STORY.evidence[id],card=E("div","dossier-card");
+      const top=E("div","dossier-top");top.appendChild(E("span","dossier-id",id));
+      top.appendChild(E("span","dossier-state",["E5","E6","E3"].includes(id)?"需交叉验证":"已收录"));
+      card.appendChild(top);card.appendChild(E("div","dossier-title",ev.n));
+      card.appendChild(E("div","dossier-desc",ev.d));
+      if(ev.img&&IMAGES[ev.img]){const im=imgNode(ev.img);im.style.marginTop="10px";card.appendChild(im);}
+      list.appendChild(card);
+    });
+  });
+}
+
 function E(tag, cls, text){
   const e = document.createElement(tag);
   if(cls) e.className = cls;
@@ -3154,6 +3222,7 @@ function goTab(v){
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.querySelectorAll(".view").forEach(x => x.classList.remove("on"));
   $("#v-" + v).classList.add("on");
+  if(v==="dossier")renderDossier();
 }
 document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
 $("#back").onclick = () => $("#sheet").classList.remove("on");
