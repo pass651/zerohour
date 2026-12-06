@@ -402,6 +402,13 @@ const IMAGES = {
   b1: "assets/b1_cctv.jpg",
   b2: "assets/b2_card.jpg",
   b3: "assets/b3_receipt.jpg",
+  n1: "assets/n1.jpg",
+  n2: "assets/n2.jpg",
+  n3: "assets/n3.jpg",
+  n4: "assets/n4.jpg",
+  n5: "assets/n5.jpg",
+  n6: "assets/n6.jpg",
+  n7: "assets/n7.jpg",
   b4: "assets/b4_booth.jpg"
 };
 const STORY = {
@@ -1142,6 +1149,15 @@ STORY.siteKeys = {
   ]
 };
 
+/* ===== 实拍配图 ===== */
+STORY.results.r1_1.img = "n5";
+STORY.results.r1_2.img = "n1";
+STORY.results.r4a.posts[2].img = "n2";
+STORY.results.r4b.floors[1].img = "n3";
+STORY.results.r4c.answers[0].img = "n4";
+STORY.results.r5a.img = "n6";
+STORY.results.r6a.img = "n7";
+
 
 const SAVE_KEY = "zerohour_v4";
 let S = null;
@@ -1355,7 +1371,8 @@ function pick(n, o){
 /* ---------- 图片 ---------- */
 const SHOT_LABEL = {
   a1:"朋友圈", a3:"闲鱼", a4:"停电通知", a5:"后台",
-  b1:"监控 00:13", b2:"门禁卡", b3:"办卡小票", b4:"隔间 B-07"
+  b1:"监控 00:13", b2:"门禁卡", b3:"办卡小票", b4:"隔间 B-07",
+  n1:"店内实拍", n2:"台灯", n3:"便利店监控", n4:"走廊", n5:"楼下", n6:"单元门", n7:"监控 05-24"
 };
 function openShot(id){
   $("#sd").textContent = SHOT_LABEL[id] || "";
@@ -1512,6 +1529,7 @@ function openResult(id){
       b.appendChild(rt);
       b.appendChild(E("div","foot", (r.rating.count || 0) + " 条评价 · 人均 299 元 · 栖霞区"));
     }
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
     if(r.tags){
       const tg = E("div","tags");
       r.tags.forEach(t => tg.appendChild(E("span","tag", t)));
@@ -1544,6 +1562,7 @@ else if(page === "forum"){
       hd.appendChild(E("div","fl-t", f.t));
       d.appendChild(hd);
       d.appendChild(E("div","fl-c", f.c));
+      if(f.img && IMAGES[f.img]) d.appendChild(imgNode(f.img));
       b.appendChild(d);
     });
     if(r.note) b.appendChild(E("div","note", r.note));
@@ -1563,6 +1582,7 @@ else if(page === "forum"){
       const bb = E("div","wb-b");
       bb.appendChild(E("div","wb-n", p.u || r.account || ""));
       bb.appendChild(E("div","wb-t", p.t));
+      if(p.img && IMAGES[p.img]) bb.appendChild(imgNode(p.img));
       bb.appendChild(E("div","wb-m", (p.d || "") + (p.like ? "　·　赞 " + p.like : "")));
       d.appendChild(bb);
       b.appendChild(d);
@@ -1582,6 +1602,7 @@ else if(page === "forum"){
       hd.appendChild(E("div","zh-up", "赞同 " + (a.up || "0")));
       d.appendChild(hd);
       (a.ps || [a.t]).forEach(x => d.appendChild(E("p","", x)));
+      if(a.img && IMAGES[a.img]) d.appendChild(imgNode(a.img));
       b.appendChild(d);
     });
   }
@@ -1598,6 +1619,7 @@ else if(page === "forum"){
   else if(page === "cloud"){
     b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.share || "分享"));
     b.appendChild(E("h2","", r.t));
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
     (r.files || []).forEach(f => {
       const d = E("div","cl-file");
       d.appendChild(E("div","ic", f[2] || "文件"));
@@ -1616,6 +1638,7 @@ else if(page === "forum"){
     b.appendChild(p);
     b.appendChild(E("div","nw-t", r.t));
     b.appendChild(E("div","nw-m", r.meta || ""));
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
     const nw = E("div","nw");
     (r.body || []).forEach(x => nw.appendChild(E("p","", x)));
     b.appendChild(nw);
@@ -1730,6 +1753,7 @@ else if(page === "profile"){
 
   else if(page === "code"){
     b.appendChild(E("h2","", r.t));
+    if(r.img && IMAGES[r.img]) b.appendChild(imgNode(r.img));
     (r.files || []).forEach(f => {
       const row = E("div","filerow");
       row.appendChild(E("span","", f[0]));
