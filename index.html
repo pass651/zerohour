@@ -123,6 +123,11 @@ main{flex:1;position:relative;overflow:hidden}
   color:#7d8797;font-size:16px;transition:.18s}
 .sbox button:active{background:#232b37;color:var(--amber)}
 .hist{display:flex;flex-wrap:wrap;gap:7px;padding:14px 18px 0;min-height:6px}
+.browser-toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px!important}
+.browser-toolbar #back,.browser-toolbar #close{width:34px;height:34px;border:1px solid var(--line2);border-radius:10px;background:#151b22;color:#b8c4d1;font-size:20px;flex:none}
+.browser-address{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.16)}
+.browser-address small{font-size:8px;color:#789a83;letter-spacing:.5px}
+.browser-address b{font-size:11px;font-weight:500;color:#c5d0dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .browser-section{padding:15px 18px 4px}
 .browser-section .bs-title{font-size:10px;color:var(--dim2);letter-spacing:1.4px;margin-bottom:8px}
 .browser-list{display:flex;flex-direction:column;gap:7px}
@@ -1439,7 +1444,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
     </section>
 
     <div id="sheet">
-      <div class="bar"><button id="back">‹ 返回</button><span id="sd"></span><button id="bookmark" type="button">☆ 收藏</button></div>
+      <div class="bar browser-toolbar"><button id="back" aria-label="后退">‹</button><span class="browser-address"><small>安全连接</small><b id="sd"></b></span><button id="bookmark" type="button">☆ 收藏</button><button id="close" aria-label="关闭网页">×</button></div>
       <div class="body" id="sb"></div>
     </div>
   </main>
@@ -2720,8 +2725,12 @@ function imgNode(id){
 }
 
 let CURRENT_PAGE = null;
+let PAGE_STACK = [];
 function openResult(id){
+  if(CURRENT_PAGE && CURRENT_PAGE !== id && $("#sheet").classList.contains("on")) PAGE_STACK.push(CURRENT_PAGE);
   CURRENT_PAGE = id;
+  $("#back").disabled = PAGE_STACK.length === 0;
+  $("#back").style.opacity = PAGE_STACK.length === 0 ? ".45" : "1";
   const r = STORY.results[id];
   if(!r) return;
   S.visited = Array.isArray(S.visited) ? S.visited : [];
@@ -3213,7 +3222,11 @@ function goTab(v){
   $("#v-" + v).classList.add("on");
 }
 document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
-$("#back").onclick = () => $("#sheet").classList.remove("on");
+$("#back").onclick = () => {
+  if(PAGE_STACK.length){ const previous = PAGE_STACK.pop(); CURRENT_PAGE = null; openResult(previous); }
+  else toast("已经是最早访问的页面");
+};
+$("#close").onclick = () => { $("#sheet").classList.remove("on"); PAGE_STACK = []; CURRENT_PAGE = null; };
 $("#bookmark").onclick = toggleBookmark;
 
 function submit(v){submitAnswer(v);}
