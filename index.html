@@ -2804,7 +2804,7 @@ function updatePageCrumbs(){
 }
 
 function siteIdentity(r){
-  const host = String(r.d || "").replace(/^https?:\\/\\//,"").split("/")[0].toLowerCase();
+  const host = String(r.d || "").replace(/^https?:\/\//,"").split("/")[0].toLowerCase();
   if(host.includes("tieba.baidu.com")) return {key:"tieba",name:"百度贴吧",mark:"贴",domain:host};
   if(host.includes("weibo.com")) return {key:"weibo",name:"新浪微博",mark:"微",domain:host};
   if(host.includes("pan.linchuan.com")) return {key:"cloud",name:"临川云盘",mark:"云",domain:host};
@@ -2821,7 +2821,7 @@ function addSiteOrigin(root,r,id,identity){
   copy.appendChild(E("b","",identity.name));
   copy.appendChild(E("small","",identity.domain));
   strip.appendChild(copy);
-  const home = Object.entries(STORY.results).find(([key,page]) => key !== id && page && page.page === "site" && String(page.d||"").replace(/^https?:\\/\\//,"").toLowerCase() === identity.domain);
+  const home = Object.entries(STORY.results).find(([key,page]) => key !== id && page && page.page === "site" && String(page.d||"").replace(/^https?:\/\//,"").toLowerCase() === identity.domain);
   if(home){
     const btn = E("button","site-origin-home","网站首页");
     btn.type = "button";
