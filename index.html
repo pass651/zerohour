@@ -207,6 +207,7 @@ table.rec tr.hl td{color:#d98279;background:rgba(120,40,40,.14)}
 .fl-t{font-size:10px;color:#4d545f;margin-left:auto}
 .fl-c{font-size:13.5px;line-height:1.85;color:#c2c8d2}
 .fl-user{border:0;background:none;padding:0;color:#a9c8e6;font:inherit;text-decoration:underline;text-decoration-color:rgba(169,200,230,.25);text-underline-offset:3px;cursor:pointer}.fl-user:active{color:var(--amber)}
+.forum-topic{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.055);cursor:pointer}.forum-topic:active{opacity:.72}.forum-topic .ft-title{font-size:13.5px;line-height:1.55;color:#cbd4df}.forum-topic .ft-meta{font-size:10px;color:#626c7a;margin-top:5px}.forum-topic .ft-tag{display:inline-block;font-size:9px;color:#8ca9bf;border:1px solid rgba(140,169,191,.18);border-radius:4px;padding:1px 5px;margin-right:6px}.forum-filter{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.forum-filter span{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:#8b93a1;font-size:10px}.forum-filter span.on{color:var(--amber);border-color:rgba(224,164,88,.28)}
 /* ── 微博 ── */
 .wb{display:flex;gap:11px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .wb-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -2828,8 +2829,32 @@ function openResult(id){
     });
   }
 
-else if(page === "forum"){
-    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo", r.forum || "论坛"));
+else if(page === "forumhome"){
+    b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo",r.forum || "临川大学吧"));
+    b.appendChild(E("div","slogan",r.subtitle || "校园生活 · 互助交流 · 闲聊灌水"));
+    const filters=E("div","forum-filter");
+    ["全部","校园生活","失物招领","求助","闲聊"].forEach((x,i)=>{const tab=E("span",i===0?"on":"",x);tab.onclick=()=>{filters.querySelectorAll("span").forEach(y=>y.classList.toggle("on",y===tab));b.querySelectorAll(".forum-topic").forEach(node=>node.style.display=(x==="全部"||node.dataset.category===x)?"":"none");};filters.appendChild(tab);});
+    b.appendChild(filters);
+    (r.topics||[]).forEach(item=>{
+      const d=E("div","forum-topic");
+      d.dataset.category=item.tag||"闲聊";
+      const title=E("div","ft-title");
+      if(item.tag) title.appendChild(E("span","ft-tag",item.tag));
+      title.appendChild(document.createTextNode(item.t));
+      d.appendChild(title);
+      d.appendChild(E("div","ft-meta",item.author+"　·　"+item.time+"　·　"+item.replies+" 回复　·　"+item.views+" 浏览"));
+      d.onclick=()=>openResult(item.ref);
+      b.appendChild(d);
+    });
+    b.appendChild(E("div","foot","贴吧内容按发布时间排列。部分旧帖可能已被删除，部分用户主页不可见。"));
+  }
+
+  else if(page === "forum"){
+    const forumHead=b.appendChild(E("div","pg-head"));
+    const forumLogo=E("button","pg-logo",r.forum || "论坛");
+    forumLogo.type="button"; forumLogo.style.cssText="border:0;background:none;padding:0;color:inherit;cursor:pointer";
+    forumLogo.onclick=openForumHome;
+    forumHead.appendChild(forumLogo);
     b.appendChild(E("h2","", r.t));
     b.appendChild(E("div","foot", (r.author ? "楼主：" + r.author : "") + (r.time ? "　·　" + r.time : "") + (r.count ? "　·　" + r.count + " 回复" : "")));
     b.appendChild(E("div","note","点击楼层用户名，可以查看用户资料与发帖记录。论坛部分用户已注销或隐藏了主页。"));
@@ -2953,13 +2978,14 @@ else if(page === "profile"){
       b.appendChild(meta);
     }
     if(r.related){
-      b.appendChild(E("div","sec","关联企业"));
+      b.appendChild(E("div","sec",r.relatedTitle || "关联企业"));
       r.related.forEach(x => {
         const d = E("div","rel");
         const l = E("div");
         l.appendChild(E("div","n", x.n));
         l.appendChild(E("div","r", x.r));
         d.appendChild(l);
+        if(x.ref){d.style.cursor="pointer";d.onclick=()=>openResult(x.ref);}
         b.appendChild(d);
       });
     }
@@ -3066,6 +3092,37 @@ else if(page === "profile"){
   if(r.ev) addEv(r.ev);
 }
 
+function openForumHome(){
+  STORY.results.forum_home={
+    d:"tieba.baidu.com",url:"https://tieba.baidu.com/f/linchuan-university",
+    t:"临川大学吧_百度贴吧",page:"forumhome",forum:"临川大学吧",
+    subtitle:"校园生活 · 互助交流 · 闲聊灌水",
+    topics:[
+      {t:"有没有人最近见过陈汀？",tag:"求助",author:"小满不是满",time:"5 月 26 日 08:20",replies:23,views:"1,842",ref:"r4b"},
+      {t:"南门那家豆浆店是不是换老板了",tag:"校园生活",author:"早八幸存者",time:"5 月 26 日 07:54",replies:8,views:"326",ref:"forum_topic_soymilk"},
+      {t:"出一张图书馆靠窗区的占座券（不是）",tag:"闲聊",author:"今天也不想早起",time:"5 月 25 日 23:18",replies:41,views:"2,106",ref:"forum_topic_library"},
+      {t:"求问：学校附近哪里能修老式数码相机",tag:"求助",author:"胶片没钱",time:"5 月 25 日 21:06",replies:12,views:"504",ref:"forum_topic_camera"},
+      {t:"失物招领：南门捡到一串钥匙",tag:"失物招领",author:"橘子汽水",time:"5 月 25 日 18:42",replies:3,views:"188",ref:"forum_topic_keys"},
+      {t:"晚上十一点以后还有打印店开门吗",tag:"校园生活",author:"ddl战士",time:"5 月 24 日 22:11",replies:16,views:"693",ref:"forum_topic_print"}
+    ]
+  };
+  const filler=[
+    ["forum_topic_soymilk","南门那家豆浆店是不是换老板了","早八幸存者","5 月 26 日 07:54","8",["最近甜度不太一样了。","老板说换了豆子，价格没变。"]],
+    ["forum_topic_library","出一张图书馆靠窗区的占座券（不是）","今天也不想早起","5 月 25 日 23:18","41",["每天早上七点半就有人排队，真的服了。","占座券没有，咖啡券倒是有。"]],
+    ["forum_topic_camera","求问：学校附近哪里能修老式数码相机","胶片没钱","5 月 25 日 21:06","12",["老街电子市场二楼有一家。"]],
+    ["forum_topic_keys","失物招领：南门捡到一串钥匙","橘子汽水","5 月 25 日 18:42","3",["钥匙扣是蓝色小鱼吗？"]],
+    ["forum_topic_print","晚上十一点以后还有打印店开门吗","ddl战士","5 月 24 日 22:11","16",["西门外那家通宵。"]]
+  ];
+  filler.forEach(([id,t,author,time,count,comments],i)=>{
+    if(!STORY.results[id]) STORY.results[id]={
+      d:"tieba.baidu.com",url:"https://tieba.baidu.com/p/"+(7812000+i),
+      t,page:"forum",forum:"临川大学吧",author,time,count,
+      floors:[{u:author,lv:"楼主",t:time.slice(-5),c:"想问一下，有没有同学知道相关情况？最近在学校附近遇到一点小问题。"},
+        ...comments.map((x,j)=>({u:["南门路人","匿名用户","晚风吹过"][j%3],lv:"",t:"稍后",c:x}))]
+    };
+  });
+  openResult("forum_home");
+}
 function openForumUser(name, backId){
   const known = {
     "小满不是满": {role:"临川大学学生 · 贴吧用户",joined:"2022-09",posts:"38",last:"5 月 26 日",bio:"偶尔发校园生活，最近几天一直在找室友。",threads:["r4b"]},
@@ -3082,7 +3139,7 @@ function openForumUser(name, backId){
     rows:[["注册时间",p.joined],["发帖数量",p.posts],["最近活动",p.last],["个人简介",p.bio]],
     tags:["贴吧用户", "个人资料"],
     relatedTitle:"近期参与的帖子",
-    related:p.threads.map(x=>({n:STORY.results[x].t,r:"参与回复 · 点击浏览"})),
+    related:p.threads.map(x=>({n:STORY.results[x].t,r:"参与回复 · 点击浏览",ref:x})),
     note:"个人主页信息来自公开资料缓存。部分内容可能因用户隐私设置而不可见。"
   };
   openResult(uid);
