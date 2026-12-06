@@ -3232,16 +3232,16 @@ function siteSearch(site, raw, backId){
   const keyIds = new Set();
   keys.forEach(k => (k.res || []).forEach(id=>keyIds.add(id)));
   const seed = [...keyIds].map(id=>STORY.results[id]).filter(Boolean);
-  const hosts = new Set(seed.map(r=>String(r.d||"").replace(/^https?:\\/\\//,"").toLowerCase()));
+  const hosts = new Set(seed.map(r=>String(r.d||"").replace(/^https?:\/\//,"").toLowerCase()));
   if(site === "tieba") hosts.add("tieba.baidu.com");
   const candidates = [];
   Object.entries(STORY.results).forEach(([id,r])=>{
     if(!r || r.page === "removed" || r.private || r.hidden) return;
-    const host=String(r.d||"").replace(/^https?:\\/\\//,"").toLowerCase();
+    const host=String(r.d||"").replace(/^https?:\/\//,"").toLowerCase();
     if(hosts.size && !hosts.has(host)) return;
     const fields=[]; searchableText(r,fields);
     const corpus=norm(fields.join(" "));
-    const words=nq.split(/\\s+/).filter(Boolean);
+    const words=nq.split(/\s+/).filter(Boolean);
     if(corpus.includes(nq) || (words.length>1 && words.every(w=>corpus.includes(w)))){
       candidates.push({id,r,score:corpus.includes(nq)?2:1});
     }
@@ -3270,7 +3270,7 @@ function siteSearch(site, raw, backId){
     const d=E("div","res"); d.appendChild(E("div","d",r.d||""));
     d.appendChild(E("div","t",r.t||"未命名页面"));
     const fields=[]; searchableText(r,fields);
-    const excerpt=fields.join(" ").replace(/\\s+/g," ");
+    const excerpt=fields.join(" ").replace(/\s+/g," ");
     const at=norm(excerpt).indexOf(nq);
     d.appendChild(E("div","s",at>=0?excerpt.slice(Math.max(0,at-35),at+95):excerpt.slice(0,120)));
     d.onclick=()=>openResult(id); b.appendChild(d);
