@@ -3063,7 +3063,7 @@ else if(page === "profile"){
 
 function pageUrl(id, r){
   if(r.url) return r.url;
-  const host = String(r.d || "unknown.local").replace(/^https?:\\/\\//,"");
+  const host = String(r.d || "unknown.local").replace(/^https?:\/\//,"");
   return "https://" + host + (r.path || "");
 }
 function navigateAddress(raw){
@@ -3072,14 +3072,14 @@ function navigateAddress(raw){
   if(!/^[a-z]+:\\/\\//i.test(value)) value = "https://" + value;
   let parsed;
   try{ parsed = new URL(value); }catch(e){ toast("网址格式不正确"); return; }
-  const target = (parsed.host + parsed.pathname).replace(/\\/$/,"").toLowerCase();
+  const target = (parsed.host + parsed.pathname).replace(/\/$/,"").toLowerCase();
   const entries = Object.entries(STORY.results);
   let match = entries.find(([id,r]) => {
-    const u = pageUrl(id,r).replace(/^https?:\\/\\//,"").replace(/\\/$/,"").toLowerCase();
+    const u = pageUrl(id,r).replace(/^https?:\/\//,"").replace(/\/$/,"").toLowerCase();
     return u === target;
   });
   if(!match) match = entries.find(([id,r]) => {
-    const host = String(r.d || "").replace(/^https?:\\/\\//,"").toLowerCase();
+    const host = String(r.d || "").replace(/^https?:\/\//,"").toLowerCase();
     return host === parsed.host.toLowerCase() && (!parsed.pathname || parsed.pathname === "/");
   });
   if(match){ openResult(match[0]); return; }
