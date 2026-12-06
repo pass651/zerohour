@@ -143,8 +143,8 @@ main{flex:1;position:relative;overflow:hidden}
 #sheet .bar{gap:10px}
 #bookmark{margin-left:auto;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;background:#151b22;color:#aeb8c5;font-size:12px;white-space:nowrap}
 #bookmark.saved{color:var(--amber);border-color:rgba(224,164,88,.35)}
-.hist span{font-size:11px;color:var(--dim2);border:1px solid var(--line);
-  padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.015)}
+.hist button{font:inherit;font-size:11px;color:var(--dim2);border:1px solid var(--line);
+  padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.015);cursor:pointer}
 .sout{flex:1;overflow-y:auto;padding:14px 16px 34px}
 .res{position:relative;padding:15px 16px 15px 18px;margin-bottom:10px;
   border:1px solid var(--line);border-radius:16px;
@@ -159,16 +159,35 @@ main{flex:1;position:relative;overflow:hidden}
 
 /* ── 详情 ── */
 #sheet{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#0d1014,#08090b);
-  transform:translateY(102%);visibility:hidden;
-  transition:transform .3s cubic-bezier(.3,.92,.35,1),visibility .3s;
-  border-radius:18px 18px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+  background:linear-gradient(180deg,#101720,#0b1016);
+  transform:translateX(102%);visibility:hidden;
+  transition:transform .26s cubic-bezier(.3,.92,.35,1),visibility .26s;
+  border-radius:0;box-shadow:-18px 0 54px rgba(0,0,0,.48)}
 #sheet.on{transform:none;visibility:visible}
 #sheet .bar{display:flex;align-items:center;gap:12px;padding:14px 18px;
   border-bottom:1px solid var(--line)}
 #sheet .bar button{background:none;border:0;color:var(--amber);font-size:14px}
 #sheet .bar span{font-size:10.5px;color:var(--dim2);letter-spacing:.8px;margin-left:auto}
-#sheet .body{flex:1;overflow-y:auto;padding:22px 20px 56px}
+#sheet .body{flex:1;overflow-y:auto;padding:22px 20px 56px;background:linear-gradient(180deg,rgba(17,25,34,.98),rgba(10,14,20,.98))}
+.page-crumbs{display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 14px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.055);background:#111821;scrollbar-width:none}
+.page-crumbs.empty{display:none}
+.crumb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:none;color:#8ea4b8;font-size:10px;padding:3px 2px;cursor:pointer}
+.crumb.current{color:#e0e8f0;font-weight:600;cursor:default}
+.crumb-sep{font-size:14px;color:#566575;flex:none}
+.browser-tabs{display:flex;align-items:center;gap:8px;padding:9px 14px 0;background:#0d1218;border-bottom:1px solid var(--line)}
+.browser-tab{font-size:11px;color:#d2dce7;background:#1b2631;border:1px solid rgba(255,255,255,.08);border-bottom-color:#1b2631;border-radius:9px 9px 0 0;padding:7px 13px}
+.browser-tab-hint{margin-left:auto;font-size:9px;color:#586675;padding-bottom:7px}
+#app.browser-mode header{background:linear-gradient(180deg,#17212b,#10171f);border-bottom-color:rgba(135,163,188,.16)}
+#app.browser-mode .ava{background:linear-gradient(145deg,#30465b,#1a2937);color:#c3d8e8}
+#app.browser-mode .who b{color:#dce7f0}
+#app.browser-mode .pulse{background:#79a7c7;box-shadow:0 0 6px rgba(121,167,199,.55)}
+#app.browser-mode .hero{padding:28px 22px 18px}
+#app.browser-mode .logo{font-size:25px;letter-spacing:7px;padding-left:7px;color:#dce6ef}
+#app.browser-mode .sbox{border-radius:10px;background:#111b25;border-color:rgba(135,163,188,.2)}
+#app.browser-mode .sbox button{border-radius:8px;background:#26394a;color:#d4e4f0}
+#app.browser-mode .browser-item{border-radius:8px;background:#121b24;border-color:rgba(135,163,188,.11)}
+#app.browser-mode nav button[data-v="search"]{color:#c6d9e8}
+#app.browser-mode nav button.on{border-color:rgba(121,167,199,.25)}
 #sheet h2{font-size:18.5px;font-weight:600;line-height:1.5;margin-bottom:15px;letter-spacing:.2px}
 #sheet p{font-size:14.5px;line-height:1.85;color:#c3c9d3;margin-bottom:12px}
 #sheet .note{font-size:12.5px;color:var(--dim2);border-left:2px solid rgba(224,164,88,.3);
@@ -1413,7 +1432,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
 </head>
 <body>
 <div id="app">
-  <header>
+  <header id="app-header">
     <div class="ava">陈</div>
     <div class="who">
       <b>陈屿</b>
@@ -1436,7 +1455,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
     </section>
 
     <section class="view" id="v-search">
-      <div class="hero"><div class="logo">浏览器</div><div class="sub">公开网页 · 论坛 · 个人主页 · 站内检索</div></div>
+      <div class="browser-tabs"><span class="browser-tab active">＋ 新标签页</span><span class="browser-tab-hint">零点浏览器 · 私密调查空间</span></div><div class="hero"><div class="logo">网页导航</div><div class="sub">像平常一样上网，打开链接，继续深入</div></div>
       <div class="sbox">
         <input id="q" placeholder="输入关键词" autocomplete="off" autocapitalize="off">
         <button id="go">→</button>
@@ -1449,13 +1468,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
 
     <div id="sheet">
       <div class="bar browser-toolbar"><button id="back" aria-label="后退">‹</button><span class="browser-address"><small id="address-status">安全连接</small><input id="address" aria-label="网址" autocomplete="off" autocapitalize="off" spellcheck="false"></span><button id="address-go" type="button" aria-label="访问网址">前往</button><button id="bookmark" type="button">☆ 收藏</button><button id="close" aria-label="关闭网页">×</button></div>
+      <div class="page-crumbs empty" id="page-crumbs" aria-label="页面路径"></div>
       <div class="body" id="sb"></div>
     </div>
   </main>
 
   <nav>
-    <button data-v="chat" class="on">会话</button>
-    <button data-v="search">浏览器</button>
+    <button data-v="chat" class="on">消息</button>
+    <button data-v="search">上网</button>
   </nav>
 </div>
 
@@ -2677,7 +2697,9 @@ function miss(t){
 function renderHist(){
   const h = $("#hist"); h.innerHTML = "";
   S.searched.slice(-8).forEach(w => {
-    const s = document.createElement("span"); s.textContent = w; h.appendChild(s);
+    const s = document.createElement("button"); s.type = "button"; s.textContent = w;
+    s.onclick = () => { $("#q").value = w; doSearch(w); };
+    h.appendChild(s);
   });
 }
 function renderBrowserLists(){
@@ -2730,6 +2752,24 @@ function imgNode(id){
 
 let CURRENT_PAGE = null;
 let PAGE_STACK = [];
+function updatePageCrumbs(){
+  const root = $("#page-crumbs");
+  if(!root) return;
+  root.innerHTML = "";
+  const chain = [...PAGE_STACK, ...(CURRENT_PAGE ? [CURRENT_PAGE] : [])];
+  if(!chain.length){ root.classList.add("empty"); return; }
+  root.classList.remove("empty");
+  chain.forEach((id, index) => {
+    const r = STORY.results[id];
+    if(!r) return;
+    if(index) root.appendChild(E("span","crumb-sep","›"));
+    const label = E("button", index === chain.length - 1 ? "crumb current" : "crumb", r.t || r.d || id);
+    label.title = pageUrl(id,r);
+    label.onclick = () => { PAGE_STACK = chain.slice(0,index); CURRENT_PAGE = null; openResult(id); };
+    root.appendChild(label);
+  });
+}
+
 function openResult(id){
   if(CURRENT_PAGE && CURRENT_PAGE !== id && $("#sheet").classList.contains("on")) PAGE_STACK.push(CURRENT_PAGE);
   CURRENT_PAGE = id;
@@ -2737,6 +2777,7 @@ function openResult(id){
   $("#back").style.opacity = PAGE_STACK.length === 0 ? ".45" : "1";
   const r = STORY.results[id];
   if(!r) return;
+  updatePageCrumbs();
   S.visited = Array.isArray(S.visited) ? S.visited : [];
   S.visited = [id, ...S.visited.filter(x => x !== id)].slice(0,12);
   save(); renderBrowserLists();
@@ -3394,16 +3435,22 @@ function showAccept(){
 let TAB = "chat";
 function goTab(v){
   TAB = v;
+  $("#app").classList.toggle("browser-mode", v === "search");
+  const headName = $("#app-header .who b");
+  const headStatus = $("#app-header #status");
+  $("#app-header .ava").textContent = v === "search" ? "⌕" : "陈";
+  headName.textContent = v === "search" ? "零点浏览器" : "陈屿";
+  headStatus.textContent = v === "search" ? "可访问公开网页" : "在线";
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.querySelectorAll(".view").forEach(x => x.classList.remove("on"));
   $("#v-" + v).classList.add("on");
 }
 document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
 $("#back").onclick = () => {
-  if(PAGE_STACK.length){ const previous = PAGE_STACK.pop(); CURRENT_PAGE = null; openResult(previous); }
+  if(PAGE_STACK.length){ const previous = PAGE_STACK.pop(); CURRENT_PAGE = null; openResult(previous); updatePageCrumbs(); }
   else toast("已经是最早访问的页面");
 };
-$("#close").onclick = () => { $("#sheet").classList.remove("on"); PAGE_STACK = []; CURRENT_PAGE = null; };
+$("#close").onclick = () => { $("#sheet").classList.remove("on"); PAGE_STACK = []; CURRENT_PAGE = null; updatePageCrumbs(); };
 $("#bookmark").onclick = toggleBookmark;
 $("#address-go").onclick = () => navigateAddress($("#address").value);
 $("#address").addEventListener("keydown", e => { if(e.key === "Enter") navigateAddress($("#address").value); });
