@@ -2832,6 +2832,13 @@ function openResult(id){
 else if(page === "forumhome"){
     b.appendChild(E("div","pg-head")).appendChild(E("div","pg-logo",r.forum || "临川大学吧"));
     b.appendChild(E("div","slogan",r.subtitle || "校园生活 · 互助交流 · 闲聊灌水"));
+    const searchBox=E("div","sbox mini");
+    const searchInput=document.createElement("input"); searchInput.placeholder="搜索帖子、回复或用户名";
+    const searchButton=E("button","","搜索");
+    const runForumSearch=()=>siteSearch("tieba",searchInput.value,"forum_home");
+    searchButton.onclick=runForumSearch;
+    searchInput.addEventListener("keydown",e=>{if(e.key==="Enter")runForumSearch();});
+    searchBox.appendChild(searchInput);searchBox.appendChild(searchButton);b.appendChild(searchBox);
     const filters=E("div","forum-filter");
     ["全部","校园生活","失物招领","求助","闲聊"].forEach((x,i)=>{const tab=E("span",i===0?"on":"",x);tab.onclick=()=>{filters.querySelectorAll("span").forEach(y=>y.classList.toggle("on",y===tab));b.querySelectorAll(".forum-topic").forEach(node=>node.style.display=(x==="全部"||node.dataset.category===x)?"":"none");};filters.appendChild(tab);});
     b.appendChild(filters);
@@ -3206,47 +3213,69 @@ function navigateAddress(raw){
   box.appendChild(E("div","foot","ERR_NAME_NOT_RESOLVED"));
   $("#sheet").classList.add("on");
 }
+function searchableText(value, out){
+  if(value == null) return;
+  if(typeof value === "string" || typeof value === "number"){ out.push(String(value)); return; }
+  if(Array.isArray(value)){ value.forEach(x=>searchableText(x,out)); return; }
+  if(typeof value === "object"){
+    Object.keys(value).forEach(k=>{
+      if(["img","url","path","ev","page","d"].includes(k)) return;
+      searchableText(value[k],out);
+    });
+  }
+}
 function siteSearch(site, raw, backId){
   const q = String(raw || "").trim();
   const nq = norm(q);
   if(!nq) return;
   const keys = (STORY.siteKeys && STORY.siteKeys[site]) || [];
-  const hits = [];
-  keys.forEach(k => {
-    const pool = [k.w, ...(k.syn || [])].map(norm);
-    if(pool.some(p => p && (nq.includes(p) || (p.length >= 2 && p.includes(nq))))) hits.push(k);
+  const keyIds = new Set();
+  keys.forEach(k => (k.res || []).forEach(id=>keyIds.add(id)));
+  const seed = [...keyIds].map(id=>STORY.results[id]).filter(Boolean);
+  const hosts = new Set(seed.map(r=>String(r.d||"").replace(/^https?:\/\//,"").toLowerCase()));
+  if(site === "tieba") hosts.add("tieba.baidu.com");
+  const candidates = [];
+  Object.entries(STORY.results).forEach(([id,r])=>{
+    if(!r || r.page === "removed" || r.private || r.hidden) return;
+    const host=String(r.d||"").replace(/^https?:\/\//,"").toLowerCase();
+    if(hosts.size && !hosts.has(host)) return;
+    const fields=[]; searchableText(r,fields);
+    const corpus=norm(fields.join(" "));
+    const words=nq.split(/\s+/).filter(Boolean);
+    if(corpus.includes(nq) || (words.length>1 && words.every(w=>corpus.includes(w)))){
+      candidates.push({id,r,score:corpus.includes(nq)?2:1});
+    }
   });
-
+  keys.forEach(k=>{
+    const pool=[k.w,...(k.syn||[])].map(norm);
+    if(pool.some(p=>p&&(nq.includes(p)||(p.length>=2&&p.includes(nq))))){
+      (k.res||[]).forEach(id=>{const r=STORY.results[id];if(r&&!candidates.some(x=>x.id===id))candidates.push({id,r,score:1});});
+    }
+  });
+  candidates.sort((a,b)=>b.score-a.score);
   const b = $("#sb"); b.innerHTML = "";
   const head = E("div","pg-head");
   head.appendChild(E("div","pg-logo", "站内搜索"));
   const nav = E("div","pg-nav");
-  const back = E("span","on","‹ 首页");
+  const back = E("span","on","‹ 返回");
   back.onclick = () => openResult(backId);
-  nav.appendChild(back);
-  head.appendChild(nav);
-  b.appendChild(head);
+  nav.appendChild(back); head.appendChild(nav); b.appendChild(head);
   b.appendChild(E("div","slogan", "「" + q + "」"));
-
-  if(!hits.length){
-    b.appendChild(E("div","empty", "站内没有找到相关内容。"));
-    b.appendChild(E("div","foot", "搜索结果仅覆盖本站公开内容。"));
+  if(!candidates.length){
+    b.appendChild(E("div","empty", "站内没有找到相关内容。可以尝试用户名、帖子里的原话，或更短的关键词。"));
+    b.appendChild(E("div","foot", "搜索结果仅覆盖本站当前可访问的公开内容。"));
     return;
   }
-  const seen = {};
-  hits.forEach(k => (k.res || []).forEach(rid => {
-    if(seen[rid]) return;
-    seen[rid] = 1;
-    const r = STORY.results[rid];
-    if(!r) return;
-    const d = E("div","res");
-    d.appendChild(E("div","d", r.d));
-    d.appendChild(E("div","t", r.t));
-    d.appendChild(E("div","s", r.s || ""));
-    d.onclick = () => openResult(rid);
-    b.appendChild(d);
-  }));
-  b.appendChild(E("div","foot", "共 " + Object.keys(seen).length + " 条 · 仅覆盖本站公开内容"));
+  candidates.slice(0,40).forEach(({id,r})=>{
+    const d=E("div","res"); d.appendChild(E("div","d",r.d||""));
+    d.appendChild(E("div","t",r.t||"未命名页面"));
+    const fields=[]; searchableText(r,fields);
+    const excerpt=fields.join(" ").replace(/\s+/g," ");
+    const at=norm(excerpt).indexOf(nq);
+    d.appendChild(E("div","s",at>=0?excerpt.slice(Math.max(0,at-35),at+95):excerpt.slice(0,120)));
+    d.onclick=()=>openResult(id); b.appendChild(d);
+  });
+  b.appendChild(E("div","foot","找到 "+candidates.length+" 条公开内容"+(candidates.length>40?" · 仅显示前 40 条":"")));
 }
 
 function tableRec(){
