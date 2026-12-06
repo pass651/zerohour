@@ -3069,7 +3069,7 @@ function pageUrl(id, r){
 function navigateAddress(raw){
   let value = String(raw || "").trim();
   if(!value) return;
-  if(!/^[a-z]+:\\/\\//i.test(value)) value = "https://" + value;
+  if(!/^[a-z]+:\/\//i.test(value)) value = "https://" + value;
   let parsed;
   try{ parsed = new URL(value); }catch(e){ toast("网址格式不正确"); return; }
   const target = (parsed.host + parsed.pathname).replace(/\/$/,"").toLowerCase();
