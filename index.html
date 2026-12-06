@@ -1408,8 +1408,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
       <div id="log"></div>
       <div id="choices"></div>
       <div id="chatbar">
-        <input id="cin" placeholder="在这里输入关键词" autocomplete="off" autocapitalize="off">
-        <button id="csend">↑</button>
+        <input id="cin" placeholder="等待陈屿提出下一个问题…" autocomplete="off" autocapitalize="off" disabled>
+        <button id="csend" disabled>↑</button>
       </div>
     </section>
 
@@ -2326,6 +2326,11 @@ STORY.keywords.forEach(k => {
 });
 
 
+
+/* ===== 调查问答关卡 ===== */
+const ANSWER_STAGES=[["先帮我确认：这家自习室有哪些不正常的地方？",[["无人值守","24小时"],["00:13","十三分钟","13分钟"],["摄像头","巡检"]],"你把营业说明和评价里的异常联系起来了。","再把无人值守、凌晨维护和摄像头这几个线索连起来。"],["5 月 10 日那晚，我姐到底有没有进过三号店？",[["停电"],["图书馆","临川大学","学校"],["代打卡","别人刷卡","有人替","替她刷"]],"她当晚不在店里，记录却显示刷卡。有人替她打了卡。","把停电通知、她当晚的定位和门禁记录放在一起看。"],["夜间巡检员真的只是巡逻吗？他们在记录什么？",[["30分钟","半小时"],["离座","离开座位"],["记录","观察"]],"他们持续记录顾客行为，这已经不只是普通巡检。","看看招聘要求里的巡视频率、记录对象和工作内容。"],["为什么夜班工资不是自习室发，而是知微智能发？",[["知微"],["数据","专注","算法","行为"]],"巡检工作可能属于知微的数据采集项目。","联系知微的业务，以及招聘和工资信息。"],["这张门禁卡什么时候挂出来卖？和我姐有什么关系？",[["5月28","五月二十八"],["B区07","B-07","07号"],["陈汀","我姐","她的座位"]],"失联第四天，她固定座位的门禁卡就被挂出来卖了。","把发布时间、卡片编号和她原来的座位对应起来。"],["「午夜巡更 = 宋」指的是谁？他知道什么？",[["宋云起"],["巡检员","夜班","前员工","离职"],["被调走","调走"]],"宋云起是前夜间巡检员，他说陈汀可能是被调走的。","核对卖家身份、宋云起的工作经历和留下的话。"],["她电脑里的 GitHub 账号有什么价值？从哪里继续查？",[["实习生","离职"],["deploy","notes"]],"找到入口了，继续检查仓库里的交接文件。","留意账号所属的人，以及 deploy/notes。"],["这串字符解码后指向哪里？",[["audit.zerohour.local/rt3","audit","rt3"]],"这是内部审计后台的地址。","把 Base64 字符解码，留意它指向的路径。"],["小满的主页留下了什么线索？",[["5月12","五月十二"],["台灯"],["用不上了","留给小满"]],"她提前把台灯留给室友，这不像毫无准备地离开。","看看 5 月 12 日动态里提到的东西。"],["贴吧里最后有人在哪里见过陈汀？她穿着什么？",[["5月20","五月二十"],["南门便利店","便利店"],["马甲","工服","不是自己的衣服"]],"有人在南门便利店见过她，而且她穿着不像自己的衣服。","说清楚目击时间、地点和她当时的穿着。"],["知乎回答的人是谁？他遇到了什么岗位变化？",[["宋云起"],["观察员"],["夜班","巡检"]],"宋云起拒绝转成观察员，所以还能说出内部情况。","核对回答者身份和「转观察员」的含义。"],["2022 年旧闻说明了什么？这套做法是第一次出现吗？",[["2022","两年前"],["女生","女孩"],["三个月","三个月后"],["回来","不记得","失忆"]],"这不是第一次，两年前就出现过相似的失联事件。","说出年份、当事人后来的去向和时间间隔。"],["判决书揭露了什么劳动问题？出现了哪个岗位名称？",[["强制夜班","夜班"],["没签合同","未签合同","劳动合同"],["观察员"]],"判决书证明这套体系早已存在。","从用工方式、合同问题和岗位名称回答。"],["宋云起备份的云盘里有什么材料？",[["排班表"],["监控"],["txt","交接说明"]],"这些材料能把人员、行动和内部规则串起来。","把云盘里的三个文件分别说出来。"],["交接说明里最重要的一句话是什么？名单藏在哪里？",[["名单不在系统","不在系统"],["编号在卡上","卡上"]],"名单不在系统里，而是通过门禁卡编号识别。","仔细看原句：名单在哪里，编号又在哪里？"],["微门公司和自习室有什么关系？为什么值得查？",[["36台","36 台"],["自习室"],["数据对接","数据接口","接口"]],"门禁设备不仅负责进出，还能把数据接到第三方平台。","联系设备数量、使用场景和数据功能。"],["采购公告透露了什么？门禁设备还要连接什么？",[["36台","36 台"],["数据接口","接口开发"],["第三方","数据平台"]],"采购包含数据接口开发，说明门禁数据会流向第三方平台。","注意接口服务和对接对象，不要只看设备数量。"],["排班表里观察员一栏有哪些人？",[["宋"],["L"],["M"],["观察员"]],"宋、L、M 都出现在观察员排班中。","核对观察员名单，再和后台样本状态对照。"],["L 的微博最后留下什么信息？意味着什么？",[["2023年11","2023-11","11月"],["看屏幕","屏幕"],["观察员","他们要我"]],"L 最后留下的内容暗示他被安排去看屏幕。","看看账号最后活跃时间和最后一条动态。"]];
+let ANSWER_STAGE_INDEX=0;
+STORY.chapters.forEach(ch=>ch.script.forEach(n=>{if(n.t==="await"){const a=ANSWER_STAGES[ANSWER_STAGE_INDEX++];if(a)Object.assign(n,{ask:a[0],accept:a[1],success:a[2],retry:a[3],id:"stage-"+ANSWER_STAGE_INDEX});}}));
 const SAVE_KEY = "zerohour_v4";
 let S = null;
 const $ = s => document.querySelector(s);
@@ -2343,7 +2348,7 @@ function load(){
     if(!raw) return null;
     const d = JSON.parse(raw);
     d.queue = Array.isArray(d.queue) ? d.queue : [];
-    d.waiting = null;
+    d.waiting = d.waiting || null;
     return d;
   }catch(e){ return null; }
 }
@@ -2472,19 +2477,11 @@ async function runStep(){
     if(n.t === "img"){ S.pc++; await playImg(n.id); continue; }
     if(n.t === "ev"){ S.pc++; addEv(n.id); continue; }
     if(n.t === "await"){
-      if(condMet(n)){ S.pc++; continue; }
-      S.waiting = n;
-      save();
-      if(n.nudge && !n._nudged){
-        clearTimeout(nudgeTimer);
-        nudgeTimer = setTimeout(() => {
-          if(S.waiting === n){
-            n._nudged = true;
-            S.queue.push({ t:"msg", x:n.nudge });
-            step();
-          }
-        }, 30000);
-      }
+      if(!S.waiting || S.waiting.id !== n.id) S.waiting=Object.assign({},n,{ready:false});
+      const waiting=S.waiting;
+      if(!waiting.asked){waiting.asked=true;save();await playMsg(waiting.ask||waiting.nudge||"帮我查清楚这件事，再告诉我结论。");}
+      if(condMet(waiting)&&!waiting.ready){waiting.ready=true;save();updateAnswerUI();bubble("sys","相关证据已找到。请回到聊天，把调查结论告诉陈屿。");}
+      else updateAnswerUI();
       return;
     }
     if(n.t === "choice"){ showChoice(n); save(); return; }
@@ -2496,13 +2493,24 @@ async function runStep(){
 function condMet(n){
   return (n.any || []).some(c => c.startsWith("K:") ? S.searched.includes(c.slice(2)) : S.ev.includes(c));
 }
+function updateAnswerUI(){
+ const input=$("#cin");if(!input)return;
+ input.placeholder=S&&S.waiting?(S.waiting.ready?"根据证据，回答陈屿……":"先去搜索并阅读相关证据…"):"等待陈屿提出下一个问题…";
+ input.disabled=!(S&&S.waiting&&S.waiting.ready);$("#csend").disabled=input.disabled;
+}
+function answerMatches(answer,groups){const v=norm(answer);return(groups||[]).every(g=>g.some(w=>v.includes(norm(w))));}
+function submitAnswer(raw){
+ const answer=String(raw||"").trim();if(!answer)return;
+ const w=S&&S.waiting;if(!w){toast("陈屿还没有提出需要回答的问题。");return;}
+ if(!w.ready){toast("先去搜索页面找到并打开相关证据。");return;}
+ bubble("b me",answer);S.hist.push({w:"me",x:answer});$("#cin").value="";
+ if(!answerMatches(answer,w.accept)){save();playMsg(w.retry||"这个结论还不完整，再核对一下证据。");return;}
+ S.waiting=null;S.pc++;S.trust=(S.trust||0)+1;S.queue.push({t:"msg",x:w.success||"你找到答案了，我们继续。"});save();updateAnswerUI();step();
+}
 function resumeIfReady(){
-  if(!S.waiting || !condMet(S.waiting)) return;
-  S.waiting = null;
-  S.pc++;
-  clearTimeout(nudgeTimer);
-  save();
-  step();
+ if(!S.waiting||!condMet(S.waiting)||S.waiting.ready)return;
+ S.waiting.ready=true;save();updateAnswerUI();
+ bubble("sys","相关证据已找到。请回到聊天，把调查结论告诉陈屿。");
 }
 
 function showChoice(n){
@@ -3115,15 +3123,9 @@ function goTab(v){
 document.querySelectorAll("nav button").forEach(b => { b.onclick = () => goTab(b.dataset.v); });
 $("#back").onclick = () => $("#sheet").classList.remove("on");
 
-function submit(v){
-  const q = String(v || "").trim();
-  if(!q) return;
-  doSearch(q);
-  goTab("search");
-  $("#cin").value = "";
-}
-$("#csend").onclick = () => submit($("#cin").value);
-$("#cin").addEventListener("keydown", e => { if(e.key === "Enter"){ submit($("#cin").value); $("#cin").blur(); } });
+function submit(v){submitAnswer(v);}
+$("#csend").onclick=()=>submit($("#cin").value);
+$("#cin").addEventListener("keydown",e=>{if(e.key==="Enter")submit($("#cin").value);});
 $("#go").onclick = () => { const v = $("#q").value; doSearch(v); $("#q").blur(); if(v.trim()) $("#q").value = ""; };
 $("#q").addEventListener("keydown", e => {
   if(e.key === "Enter"){ const v = $("#q").value; doSearch(v); $("#q").blur(); if(v.trim()) $("#q").value = ""; }
@@ -3161,6 +3163,7 @@ function boot(){
   });
   renderHist();
   if(S.ended){ renderEnding(); return; }
+  updateAnswerUI();
   step();
 }
 
