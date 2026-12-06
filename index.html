@@ -127,7 +127,9 @@ main{flex:1;position:relative;overflow:hidden}
 .browser-toolbar #back,.browser-toolbar #close{width:34px;height:34px;border:1px solid var(--line2);border-radius:10px;background:#151b22;color:#b8c4d1;font-size:20px;flex:none}
 .browser-address{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.16)}
 .browser-address small{font-size:8px;color:#789a83;letter-spacing:.5px}
-.browser-address b{font-size:11px;font-weight:500;color:#c5d0dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser-address input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:500 11px inherit;color:#c5d0dc;padding:2px 0}
+.browser-address input:focus{color:#fff}
+#address-go{border:1px solid var(--line2);border-radius:9px;background:#151b22;color:#aebdcc;padding:7px 9px;font-size:11px;flex:none}
 .browser-section{padding:15px 18px 4px}
 .browser-section .bs-title{font-size:10px;color:var(--dim2);letter-spacing:1.4px;margin-bottom:8px}
 .browser-list{display:flex;flex-direction:column;gap:7px}
@@ -1444,7 +1446,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);out
     </section>
 
     <div id="sheet">
-      <div class="bar browser-toolbar"><button id="back" aria-label="后退">‹</button><span class="browser-address"><small>安全连接</small><b id="sd"></b></span><button id="bookmark" type="button">☆ 收藏</button><button id="close" aria-label="关闭网页">×</button></div>
+      <div class="bar browser-toolbar"><button id="back" aria-label="后退">‹</button><span class="browser-address"><small id="address-status">安全连接</small><input id="address" aria-label="网址" autocomplete="off" autocapitalize="off" spellcheck="false"></span><button id="address-go" type="button" aria-label="访问网址">前往</button><button id="bookmark" type="button">☆ 收藏</button><button id="close" aria-label="关闭网页">×</button></div>
       <div class="body" id="sb"></div>
     </div>
   </main>
@@ -2738,7 +2740,8 @@ function openResult(id){
   save(); renderBrowserLists();
   $("#bookmark").classList.toggle("saved", S.bookmarks.includes(id));
   $("#bookmark").textContent = S.bookmarks.includes(id) ? "★ 已收藏" : "☆ 收藏";
-  $("#sd").textContent = r.d;
+  $("#address").value = pageUrl(id, r);
+  $("#address-status").textContent = "安全连接";
   const b = $("#sb"); b.innerHTML = "";
   const page = r.page || "plain";
 
@@ -3058,6 +3061,36 @@ else if(page === "profile"){
   if(r.ev) addEv(r.ev);
 }
 
+function pageUrl(id, r){
+  if(r.url) return r.url;
+  const host = String(r.d || "unknown.local").replace(/^https?:\/\//,"");
+  return "https://" + host + (r.path || "");
+}
+function navigateAddress(raw){
+  let value = String(raw || "").trim();
+  if(!value) return;
+  if(!/^[a-z]+:\/\//i.test(value)) value = "https://" + value;
+  let parsed;
+  try{ parsed = new URL(value); }catch(e){ toast("网址格式不正确"); return; }
+  const target = (parsed.host + parsed.pathname).replace(/\/$/,"").toLowerCase();
+  const entries = Object.entries(STORY.results);
+  let match = entries.find(([id,r]) => {
+    const u = pageUrl(id,r).replace(/^https?:\/\//,"").replace(/\/$/,"").toLowerCase();
+    return u === target;
+  });
+  if(!match) match = entries.find(([id,r]) => {
+    const host = String(r.d || "").replace(/^https?:\/\//,"").toLowerCase();
+    return host === parsed.host.toLowerCase() && (!parsed.pathname || parsed.pathname === "/");
+  });
+  if(match){ openResult(match[0]); return; }
+  const box = $("#sb"); box.innerHTML = "";
+  $("#address").value = parsed.href;
+  $("#address-status").textContent = "无法建立连接";
+  box.appendChild(E("div","empty","此网站暂时无法访问"));
+  box.appendChild(E("p","","你输入的网址没有对应的公开页面。检查拼写，或尝试从搜索引擎查找相关内容。"));
+  box.appendChild(E("div","foot","ERR_NAME_NOT_RESOLVED"));
+  $("#sheet").classList.add("on");
+}
 function siteSearch(site, raw, backId){
   const q = String(raw || "").trim();
   const nq = norm(q);
@@ -3228,6 +3261,9 @@ $("#back").onclick = () => {
 };
 $("#close").onclick = () => { $("#sheet").classList.remove("on"); PAGE_STACK = []; CURRENT_PAGE = null; };
 $("#bookmark").onclick = toggleBookmark;
+$("#address-go").onclick = () => navigateAddress($("#address").value);
+$("#address").addEventListener("keydown", e => { if(e.key === "Enter") navigateAddress($("#address").value); });
+$("#address").addEventListener("focus", () => $("#address").select());
 
 function submit(v){submitAnswer(v);}
 $("#csend").onclick=()=>submit($("#cin").value);
