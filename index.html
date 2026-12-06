@@ -2499,14 +2499,48 @@ function updateAnswerUI(){
  input.placeholder=S&&S.waiting?(S.waiting.ready?"根据证据，回答陈屿……":"先去搜索并阅读相关证据…"):"等待陈屿提出下一个问题…";
  input.disabled=!(S&&S.waiting&&S.waiting.ready);$("#csend").disabled=input.disabled;
 }
-function answerMatches(answer,groups){const v=norm(answer);return(groups||[]).every(g=>g.some(w=>v.includes(norm(w))));}
+function answerCoverage(answer,groups){
+ const v=norm(answer),gs=groups||[];
+ const hits=gs.map(g=>g.some(word=>v.includes(norm(word))));
+ return {hits,done:hits.filter(Boolean).length,total:gs.length,complete:hits.length>0&&hits.every(Boolean)};
+}
+function naturalReply(w,answer,coverage){
+ const tries=(w.attempts||0)+1;
+ w.attempts=tries;
+ if(coverage.done===0){
+   if(tries===1)return "我觉得你还没回答到点上。你找到的资料里，最能说明问题的那条信息是什么？";
+   if(tries===2)return "先别急着下结论。把时间、地点和记录来源分开核对，再告诉我。";
+   return "我们可能漏看了关键页面。回到搜索结果里，打开原始记录，别只看标题。";
+ }
+ if(coverage.done<coverage.total){
+   if(tries===1)return "你说的有一部分对上了，但还缺关键细节。再查一下其他证据，尤其是能和它互相印证的那条。";
+   if(tries===2)return "这次比刚才接近了。还差 "+(coverage.total-coverage.done)+" 个要点，别把推测当成已经证实的事实。";
+   return "我们已经有一部分答案了。把剩下的线索补齐，再给我一个完整结论。";
+ }
+ return w.retry||"这个结论还不完整，再核对一下证据。";
+}
+function successReply(w,answer){
+ const tries=w.attempts||0;
+ if(tries>0)return "嗯，这次你把线索对上了。"+(w.success||"我们继续查。");
+ if(answer.length<18)return "明白了。"+(w.success||"我们继续查。");
+ return w.success||"你找到答案了。我们继续。";
+}
 function submitAnswer(raw){
  const answer=String(raw||"").trim();if(!answer)return;
  const w=S&&S.waiting;if(!w){toast("陈屿还没有提出需要回答的问题。");return;}
  if(!w.ready){toast("先去搜索页面找到并打开相关证据。");return;}
  bubble("b me",answer);S.hist.push({w:"me",x:answer});$("#cin").value="";
- if(!answerMatches(answer,w.accept)){save();playMsg(w.retry||"这个结论还不完整，再核对一下证据。");return;}
- S.waiting=null;S.pc++;S.trust=(S.trust||0)+1;S.queue.push({t:"msg",x:w.success||"你找到答案了，我们继续。"});save();updateAnswerUI();step();
+ const coverage=answerCoverage(answer,w.accept);
+ if(!coverage.complete){
+   const reply=naturalReply(w,answer,coverage);
+   save();
+   playMsg(reply);
+   return;
+ }
+ const reply=successReply(w,answer);
+ S.waiting=null;S.pc++;S.trust=(S.trust||0)+1;
+ S.queue.push({t:"msg",x:reply});
+ save();updateAnswerUI();step();
 }
 function resumeIfReady(){
  if(!S.waiting||!condMet(S.waiting)||S.waiting.ready)return;
