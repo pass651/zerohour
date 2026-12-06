@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>零点自习室</title>
 <meta name="description" content="零点自习室：一个搜索框，一个陌生人的私信，九十天打卡记录。文字解谜，约 30 分钟。">
@@ -877,6 +877,199 @@ button:focus-visible,input:focus-visible{
 }
 @media (prefers-reduced-motion:reduce){
   #choices button:after{transition:none}
+}
+
+
+/* ZEROHOUR · THIRD PASS UI PATCH
+   Add this block immediately before </style> in index.html.
+   Visual-only CSS; does not alter story data or JavaScript.
+*/
+
+/* A quieter, more cinematic opening */
+#boot{
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 34%,rgba(87,119,99,.22),transparent 48%),
+    radial-gradient(ellipse at 100% 100%,rgba(153,105,58,.12),transparent 44%),
+    linear-gradient(160deg,#0d1716 0%,#0a1011 48%,#080d0e 100%);
+}
+#boot:after{
+  content:"";
+  position:absolute;
+  inset:18px;
+  border:1px solid rgba(185,204,183,.075);
+  border-radius:18px;
+  pointer-events:none;
+  z-index:-1;
+}
+#boot .bt{
+  text-shadow:0 10px 42px rgba(0,0,0,.38);
+  letter-spacing:.24em;
+}
+#boot .bt:after{
+  content:"CASE FILE  /  00:13";
+  display:block;
+  margin-top:14px;
+  color:#c19b6e;
+  font:500 9px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.24em;
+}
+#boot .bs{
+  max-width:320px;
+  line-height:2.05;
+}
+#boot input{
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 10px 28px rgba(0,0,0,.14);
+}
+#boot button{
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+#boot button:active{transform:scale(.985);filter:brightness(1.06)}
+#boot button:focus-visible{outline:2px solid #e0c49a;outline-offset:4px}
+
+/* Clearer hierarchy in the conversation */
+#log{scroll-padding-block:18px}
+.b{
+  box-shadow:0 9px 24px rgba(0,0,0,.17);
+  overflow-wrap:anywhere;
+}
+.b.cy{border-top-left-radius:7px}
+.b.me{border-top-right-radius:7px}
+.sys{
+  max-width:88%;
+  line-height:1.65;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+#choices button{
+  min-height:56px;
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#choices button:focus-visible{
+  outline:2px solid rgba(220,183,133,.85);
+  outline-offset:3px;
+}
+#choices button:active{transform:scale(.985)}
+
+/* Inputs: stronger affordance and better touch sizing */
+#cin,#boot input,.sbox input,#ending input{
+  caret-color:#dfb57f;
+}
+#csend,#go,#back,nav button,#ending .acts button{
+  -webkit-tap-highlight-color:transparent;
+}
+#csend,#go{
+  min-width:48px;
+  min-height:48px;
+}
+.sbox button{
+  min-width:46px;
+  min-height:46px;
+  transition:transform .16s ease,background .16s ease,color .16s ease;
+}
+.sbox button:active{transform:scale(.94)}
+#cin:focus-visible,.sbox input:focus-visible,#boot input:focus-visible,#ending input:focus-visible{
+  outline:2px solid rgba(220,183,133,.78);
+  outline-offset:2px;
+}
+
+/* Search results read more like archive records */
+.hist span{
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.res{
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.res:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 0%,rgba(219,231,213,.035) 48%,transparent 100%);
+  opacity:0;
+  transition:opacity .2s ease;
+}
+.res:active{transform:scale(.992)}
+.empty{max-width:300px;margin:0 auto}
+
+/* Reading surfaces and evidence details */
+#sheet{
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+#sheet .bar{flex:none}
+#sheet .body{
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(171,193,174,.24) transparent;
+}
+#sheet .body::-webkit-scrollbar{width:4px}
+#sheet .body::-webkit-scrollbar-thumb{background:rgba(171,193,174,.22);border-radius:8px}
+#sheet img{display:block;max-width:100%;height:auto;border-radius:13px}
+#sheet p,#sheet .art p,#sheet .doc p{overflow-wrap:anywhere}
+#sheet a{color:#d7b27f;text-underline-offset:3px}
+table.rec{font-variant-numeric:tabular-nums}
+
+/* Navigation and end screen */
+nav button{
+  min-height:54px;
+  transition:color .18s ease,background .18s ease,transform .18s ease;
+}
+nav button:active{transform:scale(.97)}
+#ending .acts button{
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+#ending .acts button:active{transform:scale(.99)}
+
+/* Desktop: preserve the phone-like reading column without excess width */
+@media (min-width:700px){
+  #app{
+    max-width:640px;
+    border:1px solid rgba(185,204,183,.09);
+    box-shadow:0 28px 110px rgba(0,0,0,.48),0 0 0 1px rgba(0,0,0,.2);
+  }
+  #boot,#ending{
+    max-width:640px;
+    border-left:1px solid rgba(185,204,183,.08);
+    border-right:1px solid rgba(185,204,183,.08);
+  }
+  #choices button:hover{
+    transform:translateY(-1px);
+    border-color:rgba(201,154,99,.38);
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+  }
+  .res:hover{
+    transform:translateY(-2px);
+    border-color:rgba(201,154,99,.3);
+    box-shadow:0 12px 28px rgba(0,0,0,.22);
+  }
+  .res:hover:after{opacity:1}
+  .hist span:hover{color:#e2c49b;border-color:rgba(201,154,99,.28);background:rgba(201,154,99,.07)}
+  nav button:hover{color:#e2c49b;background:rgba(201,154,99,.055)}
+}
+@media (max-width:380px){
+  #boot{padding-left:24px;padding-right:24px}
+  #boot .bt{font-size:clamp(27px,8vw,34px);letter-spacing:.17em}
+  .hero{padding-left:18px;padding-right:18px}
+  .sbox{margin-left:13px;margin-right:13px}
+  #sheet .body{padding-left:17px;padding-right:17px}
+}
+@media (max-height:650px) and (orientation:landscape){
+  #boot{gap:9px;justify-content:flex-start;padding-top:calc(18px + env(safe-area-inset-top));overflow-y:auto}
+  #boot:before{margin-bottom:0}
+  #boot input{margin-top:8px}
+  #ending{padding-top:calc(28px + env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){
+  #boot button,#choices button,.res,nav button,#ending .acts button{transition:none}
 }
 
 </style>
