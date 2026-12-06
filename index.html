@@ -3159,6 +3159,7 @@ function openForumUser(name, backId){
   };
   const p = known[name];
   if(!p){ toast("该用户的主页暂时无法访问"); return; }
+  if(p.threads.some(x => !STORY.results[x])) openForumHome();
   const uid = "forum_user_" + Object.keys(known).indexOf(name);
   STORY.results[uid] = {
     d:"tieba.baidu.com", url:"https://tieba.baidu.com/home/main/"+encodeURIComponent(name),
