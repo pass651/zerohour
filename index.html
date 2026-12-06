@@ -174,6 +174,39 @@ main{flex:1;position:relative;overflow:hidden}
 .crumb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:none;color:#8ea4b8;font-size:10px;padding:3px 2px;cursor:pointer}
 .crumb.current{color:#e0e8f0;font-weight:600;cursor:default}
 .crumb-sep{font-size:14px;color:#566575;flex:none}
+.site-origin{display:flex;align-items:center;gap:10px;padding:12px 15px;margin:-22px -20px 20px;background:#17212b;border-bottom:1px solid rgba(255,255,255,.08)}
+.site-origin-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;color:#fff;flex:none}
+.site-origin-copy{min-width:0;flex:1;line-height:1.3}
+.site-origin-copy b{display:block;font-size:12px;color:#eef3f7;font-weight:650}
+.site-origin-copy small{display:block;font-size:9px;color:rgba(235,243,249,.58);margin-top:3px}
+.site-origin-home{border:1px solid rgba(255,255,255,.18);border-radius:7px;background:rgba(255,255,255,.07);padding:6px 9px;color:#e7edf2;font-size:10px;flex:none}
+#sheet[data-site="tieba"] .site-origin{background:#a9232d}
+#sheet[data-site="weibo"] .site-origin{background:#c83232}
+#sheet[data-site="cloud"] .site-origin{background:#216a9b}
+#sheet[data-site="zhihu"] .site-origin{background:#1769aa}
+#sheet[data-site="news"] .site-origin{background:#293b4d}
+#sheet[data-site="brand"] .site-origin{background:#315a4a}
+#sheet[data-site="shopping"] .site-origin{background:#a45b25}
+#sheet[data-site="generic"] .site-origin{background:#344454}
+#sheet[data-site="tieba"] .body{background:#f5f5f5;color:#333}
+#sheet[data-site="tieba"] .body h2,#sheet[data-site="tieba"] .body p{color:#333}
+#sheet[data-site="weibo"] .body{background:#f7f7f7;color:#333}
+#sheet[data-site="weibo"] .body h2,#sheet[data-site="weibo"] .body p{color:#333}
+#sheet[data-site="zhihu"] .body{background:#f6f8fa;color:#30363b}
+#sheet[data-site="zhihu"] .body h2,#sheet[data-site="zhihu"] .body p{color:#30363b}
+#sheet[data-site="cloud"] .body{background:#eef3f8;color:#26394a}
+#sheet[data-site="cloud"] .body h2,#sheet[data-site="cloud"] .body p{color:#26394a}
+#sheet[data-site="news"] .body{background:#f4f1eb;color:#292929}
+#sheet[data-site="news"] .body h2,#sheet[data-site="news"] .body p{color:#292929}
+#sheet[data-site="brand"] .body{background:#f2f4f1;color:#26352c}
+#sheet[data-site="brand"] .body h2,#sheet[data-site="brand"] .body p{color:#26352c}
+#sheet[data-site="shopping"] .body{background:#f8f3ed;color:#392b21}
+#sheet[data-site="shopping"] .body h2,#sheet[data-site="shopping"] .body p{color:#392b21}
+#sheet[data-site="tieba"] .forum-floor,#sheet[data-site="tieba"] .forum-topic{background:#fff;border-color:#e6e6e6}
+#sheet[data-site="tieba"] .forum-floor p,#sheet[data-site="tieba"] .forum-topic p{color:#333}
+#sheet[data-site="weibo"] .post,#sheet[data-site="weibo"] .profile-card{background:#fff;border-color:#e7e7e7}
+#sheet[data-site="cloud"] .file-row,#sheet[data-site="cloud"] .list-row{background:#fff;border-color:#dce4ec}
+#sheet[data-site="news"] .article-body{font-family:Georgia,"Songti SC",serif}
 .browser-tabs{display:flex;align-items:center;gap:8px;padding:9px 14px 0;background:#0d1218;border-bottom:1px solid var(--line)}
 .browser-tab{font-size:11px;color:#d2dce7;background:#1b2631;border:1px solid rgba(255,255,255,.08);border-bottom-color:#1b2631;border-radius:9px 9px 0 0;padding:7px 13px}
 .browser-tab-hint{margin-left:auto;font-size:9px;color:#586675;padding-bottom:7px}
@@ -2770,6 +2803,34 @@ function updatePageCrumbs(){
   });
 }
 
+function siteIdentity(r){
+  const host = String(r.d || "").replace(/^https?:\/\//,"").split("/")[0].toLowerCase();
+  if(host.includes("tieba.baidu.com")) return {key:"tieba",name:"百度贴吧",mark:"贴",domain:host};
+  if(host.includes("weibo.com")) return {key:"weibo",name:"新浪微博",mark:"微",domain:host};
+  if(host.includes("pan.linchuan.com")) return {key:"cloud",name:"临川云盘",mark:"云",domain:host};
+  if(host.includes("zhihu.com")) return {key:"zhihu",name:"知乎",mark:"知",domain:host};
+  if(host.includes("news") || host.includes("linchuan.gov.cn")) return {key:"news",name:"临川资讯",mark:"闻",domain:host};
+  if(host.includes("zerohour") || host.includes("studyroom")) return {key:"brand",name:"零点自习室",mark:"零",domain:host};
+  if(host.includes("shop") || host.includes("mall") || host.includes("store")) return {key:"shopping",name:"临川商城",mark:"购",domain:host};
+  return {key:"generic",name:host || "未知网站",mark:"网",domain:host};
+}
+function addSiteOrigin(root,r,id,identity){
+  const strip = E("div","site-origin");
+  strip.appendChild(E("div","site-origin-mark",identity.mark));
+  const copy = E("div","site-origin-copy");
+  copy.appendChild(E("b","",identity.name));
+  copy.appendChild(E("small","",identity.domain));
+  strip.appendChild(copy);
+  const home = Object.entries(STORY.results).find(([key,page]) => key !== id && page && page.page === "site" && String(page.d||"").replace(/^https?:\/\//,"").toLowerCase() === identity.domain);
+  if(home){
+    const btn = E("button","site-origin-home","网站首页");
+    btn.type = "button";
+    btn.onclick = () => openResult(home[0]);
+    strip.appendChild(btn);
+  }
+  root.appendChild(strip);
+}
+
 function openResult(id){
   if(CURRENT_PAGE && CURRENT_PAGE !== id && $("#sheet").classList.contains("on")) PAGE_STACK.push(CURRENT_PAGE);
   CURRENT_PAGE = id;
@@ -2787,6 +2848,9 @@ function openResult(id){
   $("#address-status").textContent = "安全连接";
   const b = $("#sb"); b.innerHTML = "";
   const page = r.page || "plain";
+  const identity = siteIdentity(r);
+  $("#sheet").dataset.site = identity.key;
+  if(page !== "site" && page !== "forumhome") addSiteOrigin(b,r,id,identity);
 
   if(page === "site"){
     const head = E("div","pg-head");
